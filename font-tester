@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Font Pair Tester · Made by Sanya</title>
+<meta name="description" content="Try heading and body font pairings on your own text, then copy the CSS. A free tool by Sanya.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Public+Sans:wght@400;500;600&display=swap">
+<style>
+:root {
+  --bg: #f6f7f5; --surface: #ffffff; --fg: #1c211f; --muted: #5f6a65; --line: #e1e5e2; --accent: #1f6b5c; --accent-fg: #fff;
+  --ui-display: "Newsreader", Georgia, serif; --ui-body: "Public Sans", system-ui, sans-serif;
+  /* preview values, set by the tool */
+  --pd: Georgia, serif; --pb: system-ui, sans-serif; --pw: 600; --ph: 44px; --ps: 17px;
+  --pbg: #ffffff; --pfg: #1c211f; --pmuted: #5c5c5c; --pline: #e6e6e6;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 var(--ui-body); }
+a { color: var(--accent); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.wrap { max-width: 1160px; margin: 0 auto; padding: 24px 16px 48px; display: grid; gap: 24px; }
+.back { font-weight: 600; text-decoration: none; font-size: .95rem; }
+.back:hover { text-decoration: underline; }
+.intro h1 { font: 500 clamp(1.9rem, 4vw, 2.6rem)/1.1 var(--ui-display); margin: 0; }
+.intro p { margin: 6px 0 0; color: var(--muted); }
+
+.app { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 24px; align-items: start; }
+
+/* Controls */
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 16px; position: sticky; top: 16px; }
+.field { display: grid; gap: 6px; }
+.field > span { font-size: .85rem; font-weight: 600; }
+select, input[type=text], textarea { font: 15px var(--ui-body); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; width: 100%; }
+textarea { min-height: 84px; resize: vertical; }
+input[type=range] { width: 100%; accent-color: var(--accent); }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.b { font: 600 .9rem var(--ui-body); padding: 8px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.b:hover { border-color: var(--accent); }
+.b.on { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.swatches { display: flex; gap: 8px; }
+.sw { width: 34px; height: 34px; border-radius: 50%; border: 2px solid var(--line); cursor: pointer; }
+.sw[aria-pressed="true"] { border-color: var(--accent); box-shadow: 0 0 0 2px var(--surface) inset; }
+.small { font-size: .82rem; color: var(--muted); }
+.favs { display: flex; flex-wrap: wrap; gap: 6px; }
+.favs button { font: 500 .8rem var(--ui-body); padding: 4px 10px; border-radius: 999px; border: 1px solid var(--line); background: var(--bg); color: var(--fg); cursor: pointer; }
+
+/* Preview */
+.preview { display: grid; gap: 16px; }
+.stage { background: var(--pbg); color: var(--pfg); border: 1px solid var(--line); border-radius: 14px; padding: clamp(20px, 4vw, 40px); font-family: var(--pb); font-size: var(--ps); line-height: 1.6; transition: background .2s, color .2s; }
+.stage h2, .stage h3, .stage .hero-h { font-family: var(--pd); font-weight: var(--pw); margin: 0; text-wrap: balance; line-height: 1.1; }
+.label { font: 600 .75rem var(--ui-body); color: var(--muted); margin-bottom: 10px; }
+.hero-h { font-size: var(--ph); }
+.hero p { color: var(--pmuted); margin: 12px 0 18px; max-width: 60ch; }
+.fake-btn { display: inline-block; padding: 10px 18px; border-radius: 999px; background: var(--pfg); color: var(--pbg); font-weight: 600; font-size: .9em; }
+.cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.pcard { border: 1px solid var(--pline); border-radius: 12px; padding: 18px; }
+.pcard h3 { font-size: calc(var(--ph) * .5); margin-bottom: 6px; }
+.pcard p { margin: 0; color: var(--pmuted); font-size: .92em; }
+.article h2 { font-size: calc(var(--ph) * .7); margin-bottom: 10px; }
+.article p { margin: 0 0 12px; max-width: 65ch; }
+.article blockquote { margin: 16px 0; padding-left: 16px; border-left: 3px solid var(--pfg); font-family: var(--pd); font-size: 1.25em; line-height: 1.35; }
+
+/* Code */
+.code { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 18px; display: grid; gap: 10px; }
+.code h2 { font: 500 1.4rem var(--ui-display); margin: 0; }
+pre { margin: 0; background: #151a18; color: #e7ece9; padding: 14px; border-radius: 10px; overflow-x: auto; font: 13px/1.55 ui-monospace, Menlo, monospace; white-space: pre; }
+.status { font-size: .85rem; color: var(--accent); min-height: 1.2em; }
+
+footer { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); padding-top: 16px; }
+
+@media (max-width: 860px) {
+  .app { grid-template-columns: minmax(0, 1fr); }
+  .panel { position: static; }
+}
+@media (max-width: 520px) { .cards { grid-template-columns: minmax(0, 1fr); } }
+@media (prefers-reduced-motion: reduce) { .stage { transition: none; } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <a class="back" href="index.html">← Made by Sanya</a>
+
+  <div class="intro">
+    <h1>Font Pair Tester</h1>
+    <p>Try heading and body font pairings on your own words, then copy the code into your site.</p>
+  </div>
+
+  <div class="app">
+    <aside class="panel" aria-label="Controls">
+      <label class="field"><span>Font pairing</span>
+        <select id="pair"></select>
+      </label>
+      <div class="row">
+        <button class="b" id="prev" type="button">← Prev</button>
+        <button class="b" id="next" type="button">Next →</button>
+        <button class="b" id="shuffle" type="button">Shuffle</button>
+        <button class="b" id="fav" type="button" aria-pressed="false">☆ Save</button>
+      </div>
+      <p class="small">Tip: use the ← → arrow keys to flip through pairings.</p>
+
+      <label class="field"><span>Your headline</span>
+        <input type="text" id="t-head" value="If it’s digital, I can help.">
+      </label>
+      <label class="field"><span>Your paragraph</span>
+        <textarea id="t-body">Websites, automation tools, data, design, and the small details that make people click.</textarea>
+      </label>
+
+      <label class="field"><span>Heading size <b id="v-ph">44px</b></span>
+        <input type="range" id="ph" min="28" max="72" value="44">
+      </label>
+      <label class="field"><span>Text size <b id="v-ps">17px</b></span>
+        <input type="range" id="ps" min="14" max="21" value="17">
+      </label>
+      <label class="field"><span>Heading weight</span>
+        <select id="pw">
+          <option value="400">Regular</option>
+          <option value="500">Medium</option>
+          <option value="600" selected>Semibold</option>
+          <option value="700">Bold</option>
+        </select>
+      </label>
+      <div class="field"><span>Background</span>
+        <div class="swatches" id="bgs"></div>
+      </div>
+
+      <div class="field"><span>Saved pairings</span>
+        <div class="favs" id="favs"><span class="small">None yet. Press ☆ Save on ones you like.</span></div>
+      </div>
+    </aside>
+
+    <section class="preview" aria-label="Preview">
+      <div class="stage hero">
+        <div class="label">Website header</div>
+        <div class="hero-h" id="p-head"></div>
+        <p id="p-body"></p>
+        <span class="fake-btn">Get in touch</span>
+      </div>
+
+      <div class="stage">
+        <div class="label">Cards</div>
+        <div class="cards">
+          <div class="pcard"><h3>Websites</h3><p>Simple full sites, one-page portfolios, or landing pages.</p></div>
+          <div class="pcard"><h3>Automation tools</h3><p>Scripts and workflows that replace manual, repetitive tasks.</p></div>
+        </div>
+      </div>
+
+      <div class="stage article">
+        <div class="label">Article</div>
+        <h2>Why the right fonts matter</h2>
+        <p>Most visitors decide whether a site feels trustworthy within a few seconds, long before they read a full sentence. Type does a lot of that work.</p>
+        <blockquote>Good typography is invisible. Bad typography is everywhere.</blockquote>
+        <p>A clear heading font sets the personality. A calm body font keeps longer text easy to read on any screen.</p>
+      </div>
+
+      <div class="code">
+        <h2>Use this pairing</h2>
+        <p class="small">Paste the first part inside your page's &lt;head&gt;, and the second part in your CSS.</p>
+        <pre id="out"></pre>
+        <div class="row">
+          <button class="b on" id="copy" type="button">Copy code</button>
+          <button class="b" id="share" type="button">Copy share link</button>
+        </div>
+        <div class="status" id="status" role="status"></div>
+      </div>
+    </section>
+  </div>
+
+  <footer>Made by Sanya · Mumbai · Fonts from Google Fonts and Fontshare, both free to use.</footer>
+</main>
+
+<script>
+{
+/* Each pairing: name, source ("g" Google, "f" Fontshare), the URL part, heading and body stacks */
+const PAIRS = [
+  ["Newsreader + Public Sans", "g", "Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600&family=Public+Sans:wght@400;500;600", '"Newsreader", Georgia, serif', '"Public Sans", system-ui, sans-serif'],
+  ["Instrument Serif + Geist", "g", "Instrument+Serif&family=Geist:wght@400;500;600", '"Instrument Serif", Georgia, serif', '"Geist", system-ui, sans-serif'],
+  ["Young Serif + Karla", "g", "Young+Serif&family=Karla:wght@400;500;600", '"Young Serif", Georgia, serif', '"Karla", system-ui, sans-serif'],
+  ["Gloock + Work Sans", "g", "Gloock&family=Work+Sans:wght@400;500;600", '"Gloock", Georgia, serif', '"Work Sans", system-ui, sans-serif'],
+  ["Fraunces + Manrope", "g", "Fraunces:opsz,wght@9..144,400;9..144,600;9..144,700&family=Manrope:wght@400;500;600", '"Fraunces", Georgia, serif', '"Manrope", system-ui, sans-serif'],
+  ["DM Serif Display + DM Sans", "g", "DM+Serif+Display&family=DM+Sans:wght@400;500;600", '"DM Serif Display", Georgia, serif', '"DM Sans", system-ui, sans-serif'],
+  ["Playfair Display + Source Sans 3", "g", "Playfair+Display:wght@400;600;700&family=Source+Sans+3:wght@400;500;600", '"Playfair Display", Georgia, serif', '"Source Sans 3", system-ui, sans-serif'],
+  ["Libre Baskerville + Lato", "g", "Libre+Baskerville:wght@400;700&family=Lato:wght@400;700", '"Libre Baskerville", Georgia, serif', '"Lato", system-ui, sans-serif'],
+  ["Syne + Inter", "g", "Syne:wght@500;600;700&family=Inter:wght@400;500;600", '"Syne", system-ui, sans-serif', '"Inter", system-ui, sans-serif'],
+  ["Archivo Black + Archivo", "g", "Archivo+Black&family=Archivo:wght@400;500;600", '"Archivo Black", system-ui, sans-serif', '"Archivo", system-ui, sans-serif'],
+  ["Bitter + Open Sans", "g", "Bitter:wght@400;600;700&family=Open+Sans:wght@400;500;600", '"Bitter", Georgia, serif', '"Open Sans", system-ui, sans-serif'],
+  ["Bespoke Serif + Satoshi", "f", "bespoke-serif@400,500,700&f[]=satoshi@400,500,700", '"Bespoke Serif", Georgia, serif', '"Satoshi", system-ui, sans-serif'],
+  ["Zodiak + General Sans", "f", "zodiak@400,500,700&f[]=general-sans@400,500,600", '"Zodiak", Georgia, serif', '"General Sans", system-ui, sans-serif'],
+  ["Erode + Satoshi", "f", "erode@400,500,600&f[]=satoshi@400,500,700", '"Erode", Georgia, serif', '"Satoshi", system-ui, sans-serif'],
+  ["Gambetta + Supreme", "f", "gambetta@400,500,600&f[]=supreme@400,500,700", '"Gambetta", Georgia, serif', '"Supreme", system-ui, sans-serif'],
+  ["Boska + Switzer", "f", "boska@400,500,700&f[]=switzer@400,500,600", '"Boska", Georgia, serif', '"Switzer", system-ui, sans-serif'],
+  ["Cabinet Grotesk + Satoshi", "f", "cabinet-grotesk@500,700,800&f[]=satoshi@400,500,700", '"Cabinet Grotesk", system-ui, sans-serif', '"Satoshi", system-ui, sans-serif'],
+  ["Clash Display + General Sans", "f", "clash-display@500,600,700&f[]=general-sans@400,500,600", '"Clash Display", system-ui, sans-serif', '"General Sans", system-ui, sans-serif']
+];
+const BGS = [
+  { name: "White", bg: "#ffffff", fg: "#1c211f", muted: "#5c5c5c", line: "#e6e6e6" },
+  { name: "Paper", bg: "#f5efe4", fg: "#2a241c", muted: "#6b6152", line: "#e2d8c6" },
+  { name: "Sage", bg: "#e8efea", fg: "#1c2a24", muted: "#55665d", line: "#d2ddd5" },
+  { name: "Dark", bg: "#16191b", fg: "#eef0f1", muted: "#a2a9ad", line: "#2c3135" }
+];
+
+const $ = id => document.getElementById(id);
+const root = document.documentElement.style;
+const url = p => p[1] === "g"
+  ? `https://fonts.googleapis.com/css2?family=${p[2]}&display=swap`
+  : `https://api.fontshare.com/v2/css?f[]=${p[2]}&display=swap`;
+const slug = s => s.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
+
+const store = {
+  get(k, d) { try { const v = localStorage.getItem("fpt-" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem("fpt-" + k, JSON.stringify(v)); } catch (e) {} }
+};
+
+let state = Object.assign({ pair: 0, bg: 0, ph: 44, ps: 17, pw: "600", head: $("t-head").value, body: $("t-body").value }, store.get("state", {}));
+let favs = store.get("favs", []);
+
+/* A shared link (?pair=newsreader-public-sans) wins over the saved state */
+const shared = new URLSearchParams(location.search).get("pair");
+if (shared) { const i = PAIRS.findIndex(p => slug(p[0]) === shared); if (i >= 0) state.pair = i; }
+
+/* Load each pairing's fonts only when it is first shown */
+const loaded = new Set();
+function loadFonts(p) {
+  const href = url(p);
+  if (loaded.has(href)) return;
+  loaded.add(href);
+  const l = document.createElement("link");
+  l.rel = "stylesheet"; l.href = href;
+  document.head.appendChild(l);
+}
+
+$("pair").innerHTML = PAIRS.map((p, i) => `<option value="${i}">${p[0]}</option>`).join("");
+$("bgs").innerHTML = BGS.map((b, i) => `<button class="sw" type="button" data-i="${i}" title="${b.name}" aria-label="${b.name} background" style="background:${b.bg}"></button>`).join("");
+
+function render() {
+  const p = PAIRS[state.pair], b = BGS[state.bg];
+  loadFonts(p);
+  root.setProperty("--pd", p[3]);
+  root.setProperty("--pb", p[4]);
+  root.setProperty("--pw", state.pw);
+  root.setProperty("--ph", state.ph + "px");
+  root.setProperty("--ps", state.ps + "px");
+  root.setProperty("--pbg", b.bg); root.setProperty("--pfg", b.fg); root.setProperty("--pmuted", b.muted); root.setProperty("--pline", b.line);
+
+  $("pair").value = state.pair;
+  $("ph").value = state.ph; $("v-ph").textContent = state.ph + "px";
+  $("ps").value = state.ps; $("v-ps").textContent = state.ps + "px";
+  $("pw").value = state.pw;
+  document.querySelectorAll(".sw").forEach(s => s.setAttribute("aria-pressed", +s.dataset.i === state.bg));
+  $("p-head").textContent = state.head;
+  $("p-body").textContent = state.body;
+
+  const isFav = favs.includes(state.pair);
+  $("fav").textContent = isFav ? "★ Saved" : "☆ Save";
+  $("fav").setAttribute("aria-pressed", isFav);
+  $("favs").innerHTML = favs.length
+    ? favs.map(i => `<button type="button" data-i="${i}">${PAIRS[i][0]}</button>`).join("")
+    : `<span class="small">None yet. Press ☆ Save on ones you like.</span>`;
+
+  $("out").textContent =
+`<!-- In your <head> -->
+<link rel="stylesheet" href="${url(p)}">
+
+/* In your CSS */
+h1, h2, h3 {
+  font-family: ${p[3]};
+  font-weight: ${state.pw};
+}
+body {
+  font-family: ${p[4]};
+  font-size: ${state.ps}px;
+}`;
+  store.set("state", state);
+}
+
+function step(n) { state.pair = (state.pair + n + PAIRS.length) % PAIRS.length; render(); }
+function flash(msg) { $("status").textContent = msg; setTimeout(() => { $("status").textContent = ""; }, 1800); }
+function copy(text, msg, fallbackEl) {
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(() => flash(msg)).catch(() => fallbackEl && window.getSelection().selectAllChildren(fallbackEl));
+  else if (fallbackEl) window.getSelection().selectAllChildren(fallbackEl);
+}
+
+$("pair").addEventListener("change", e => { state.pair = +e.target.value; render(); });
+$("prev").addEventListener("click", () => step(-1));
+$("next").addEventListener("click", () => step(1));
+$("shuffle").addEventListener("click", () => {
+  let n; do { n = Math.floor(Math.random() * PAIRS.length); } while (n === state.pair);
+  state.pair = n; state.bg = Math.floor(Math.random() * BGS.length); render();
+});
+$("fav").addEventListener("click", () => {
+  favs = favs.includes(state.pair) ? favs.filter(i => i !== state.pair) : [...favs, state.pair];
+  store.set("favs", favs); render();
+});
+$("favs").addEventListener("click", e => { const b = e.target.closest("button"); if (b) { state.pair = +b.dataset.i; render(); } });
+$("bgs").addEventListener("click", e => { const b = e.target.closest(".sw"); if (b) { state.bg = +b.dataset.i; render(); } });
+$("ph").addEventListener("input", e => { state.ph = +e.target.value; render(); });
+$("ps").addEventListener("input", e => { state.ps = +e.target.value; render(); });
+$("pw").addEventListener("change", e => { state.pw = e.target.value; render(); });
+$("t-head").addEventListener("input", e => { state.head = e.target.value || " "; render(); });
+$("t-body").addEventListener("input", e => { state.body = e.target.value || " "; render(); });
+$("t-head").value = state.head; $("t-body").value = state.body;
+
+$("copy").addEventListener("click", () => copy($("out").textContent, "Code copied.", $("out")));
+$("share").addEventListener("click", () => {
+  const link = location.origin + location.pathname + "?pair=" + slug(PAIRS[state.pair][0]);
+  copy(link, "Share link copied.", null);
+});
+document.addEventListener("keydown", e => {
+  if (["INPUT", "TEXTAREA", "SELECT"].includes(e.target.tagName)) return;
+  if (e.key === "ArrowRight") step(1);
+  if (e.key === "ArrowLeft") step(-1);
+});
+
+render();
+}
+</script>
+</body>
+</html>
