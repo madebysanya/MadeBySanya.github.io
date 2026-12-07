@@ -4,13 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Made by Sanya</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Sanya builds websites, audits them, writes better CTAs, builds automation tools, analyses data and revamps digital projects.">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<meta name="description" content="Sanya builds websites, audits them, builds automation tools, analyses data and designs for small businesses. Fixed prices, live in 7 days. Based in Mumbai.">
 <link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=bespoke-serif@400,500,700&display=swap">
 <style>
-/* Layout: one narrow column. Intro, what I do (6 short blocks), filterable project grid, contact. */
 :root {
   --bg: #f6f7f5;
   --surface: #ffffff;
@@ -19,268 +15,385 @@
   --line: #e1e5e2;
   --accent: #1f6b5c;
   --accent-fg: #ffffff;
+  --soft: #e4efe9;
   --t1: #e4efe9; --t2: #f3e9dc; --t3: #e6e9f3; --t4: #efe6ef; --t5: #e3eef2;
   --ink: #27413a;
-  --display: "Bespoke Serif", Georgia, serif;
-  --body: "Bespoke Serif", Georgia, serif;
-  --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
+  --font: "Bespoke Serif", Georgia, serif;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     --bg: #131715; --surface: #1b201e; --fg: #e9eeeb; --muted: #9aa6a0; --line: #2a312e;
-    --accent: #6cc4ad; --accent-fg: #0f1a17;
+    --accent: #6cc4ad; --accent-fg: #0f1a17; --soft: #1f2d28;
     --t1: #1f2d28; --t2: #2d271f; --t3: #222634; --t4: #2c2230; --t5: #1d2a2f; --ink: #cfe3dc;
     color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
   --bg: #131715; --surface: #1b201e; --fg: #e9eeeb; --muted: #9aa6a0; --line: #2a312e;
-  --accent: #6cc4ad; --accent-fg: #0f1a17;
+  --accent: #6cc4ad; --accent-fg: #0f1a17; --soft: #1f2d28;
   --t1: #1f2d28; --t2: #2d271f; --t3: #222634; --t4: #2c2230; --t5: #1d2a2f; --ink: #cfe3dc;
   color-scheme: dark;
 }
-body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; }
-.wrap {
-  max-width: 1180px; margin: 0 auto;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 32px 40px;
-  display: grid; gap: 36px;
-}
-.eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
-h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; }
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 72px; }
+body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font); font-size: 17px; line-height: 1.55; }
+h1, h2, h3 { margin: 0; text-wrap: balance; }
+p { margin: 0; }
+a { color: inherit; }
+a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
-/* Intro */
-header { display: grid; gap: 12px; max-width: 780px; }
-h1 { font-weight: 700; font-size: clamp(2rem, 5vw, 2.7rem); line-height: 1.05; letter-spacing: -0.02em; }
-header p { margin: 0; color: var(--muted); font-size: 1.05rem; max-width: 62ch; }
-.jump { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 6px; }
-.btn { display: inline-block; padding: 10px 18px; border-radius: 999px; font-weight: 600; text-decoration: none; border: 1px solid var(--accent); }
+.wrap { max-width: 1040px; margin: 0 auto; padding-left: max(20px, env(safe-area-inset-left, 0px)); padding-right: max(20px, env(safe-area-inset-right, 0px)); }
+
+/* Top bar */
+.top { position: sticky; top: 0; z-index: 10; background: var(--bg); border-bottom: 1px solid var(--line); padding-top: env(safe-area-inset-top, 0px); }
+.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; height: 60px; }
+.name { font-weight: 700; font-size: 1.15rem; text-decoration: none; }
+.top nav { display: flex; align-items: center; gap: 22px; font-size: .95rem; }
+.top nav a { text-decoration: none; color: var(--muted); }
+.top nav a:hover { color: var(--fg); }
+.top nav .btn { color: var(--accent-fg); }
+
+.btn { display: inline-block; padding: 9px 18px; border-radius: 999px; font: 600 1rem var(--font); text-decoration: none; border: 1px solid var(--accent); cursor: pointer; background: transparent; color: var(--accent); }
 .btn.primary { background: var(--accent); color: var(--accent-fg); }
-.btn.ghost { color: var(--accent); }
+.btn:hover { filter: brightness(1.08); }
 
-section { display: grid; gap: 20px; }
-.section-head { display: grid; gap: 6px; }
-.section-head h2 { font-weight: 700; font-size: 1.7rem; letter-spacing: -0.01em; }
-.section-head p { margin: 0; color: var(--muted); }
+/* Sections */
+section { padding-block: 56px; border-bottom: 1px solid var(--line); }
+section:last-of-type { border-bottom: 0; }
+.head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 8px 24px; margin-bottom: 24px; }
+.head h2 { font-size: 1.9rem; font-weight: 700; letter-spacing: -0.01em; }
+.head p { color: var(--muted); }
 
-/* What I do */
-.services { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px 32px; }
-.service { display: grid; gap: 4px; align-content: start; border-top: 1px solid var(--line); padding-top: 14px; }
-.service h3 { font-weight: 500; font-size: 1.12rem; }
-.service p { margin: 0; color: var(--muted); font-size: .95rem; }
+/* Hero */
+.hero { padding-block: 64px 48px; }
+.hero h1 { font-weight: 700; font-size: clamp(2.2rem, 5.5vw, 3.2rem); line-height: 1.05; letter-spacing: -0.02em; max-width: 16ch; }
+.hero p { margin-top: 14px; color: var(--muted); font-size: 1.15rem; max-width: 52ch; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 24px; }
+.services { list-style: none; padding: 0; margin: 40px 0 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px 36px; }
+.services li { border-top: 1px solid var(--line); padding-top: 12px; }
+.services b { display: block; font-weight: 600; }
+.services span { color: var(--muted); font-size: .95rem; }
 
 /* Work */
 .filters { display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { font: 500 .9rem var(--body); padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
-.chip span { font-family: var(--mono); font-size: .75rem; color: var(--muted); margin-left: 4px; }
+.chip { font: 500 .9rem var(--font); padding: 6px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.chip span { color: var(--muted); margin-left: 4px; }
 .chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
 .chip[aria-pressed="true"] span { color: var(--accent-fg); opacity: .8; }
-.chip:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; margin-top: 20px; }
+.card { display: flex; flex-direction: column; min-width: 0; }
+.thumb { position: relative; overflow: hidden; aspect-ratio: 4 / 3; border-radius: 10px; display: grid; place-items: center; color: var(--ink); border: 1px solid var(--line); }
+.thumb svg { width: 42%; height: auto; }
+.thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; transition: transform .4s ease; }
+.card:hover .thumb img { transform: scale(1.03); }
+.card h3 { margin-top: 14px; font-size: 1.25rem; font-weight: 600; line-height: 1.25; }
+.meta { color: var(--accent); font-size: .9rem; margin-top: 2px; }
+.card p { color: var(--muted); font-size: .95rem; margin-top: 8px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.links { display: flex; flex-wrap: wrap; gap: 4px 18px; margin-top: 10px; }
+.links a { color: var(--fg); font-weight: 600; font-size: .95rem; text-underline-offset: 4px; }
+.links a:hover { color: var(--accent); }
 
-.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; transition: transform .2s ease, border-color .2s ease; }
-.card:hover { transform: translateY(-3px); border-color: var(--accent); }
-.thumb { position: relative; overflow: hidden; aspect-ratio: 16 / 9; max-width: 100%; display: grid; place-items: center; color: var(--ink); }
-.thumb svg { width: 40%; height: auto; }
-.thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
-.body { padding: 16px 18px 18px; display: grid; gap: 8px; align-content: start; flex: 1; }
-.kind { font-family: var(--mono); font-size: .68rem; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
-.body h3 { font-weight: 500; font-size: 1.15rem; line-height: 1.2; }
-.body p { margin: 0; color: var(--muted); font-size: .92rem; }
-.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
-.tags span { font-family: var(--mono); font-size: .68rem; padding: 2px 7px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
-.link { margin-top: 2px; color: var(--accent); font-weight: 600; font-size: .92rem; text-decoration: none; justify-self: start; }
-.link:hover { text-decoration: underline; }
-.links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
+/* Pricing */
+.plans { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px; }
+.plan { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px; display: flex; flex-direction: column; gap: 14px; }
+.plan.pick { border: 2px solid var(--accent); }
+.plan .tag { align-self: flex-start; font-size: .82rem; font-weight: 600; color: var(--accent); background: var(--soft); padding: 2px 10px; border-radius: 999px; }
+.plan h3 { font-size: 1.3rem; font-weight: 700; }
+.plan .for { color: var(--muted); font-size: .95rem; }
+.price { font-size: 2.2rem; font-weight: 700; line-height: 1; white-space: nowrap; }
+.price small { font-size: .95rem; font-weight: 400; color: var(--muted); }
+.plan ul { list-style: none; padding: 0; margin: 0; display: grid; gap: 7px; font-size: .95rem; }
+.plan li { padding-left: 22px; position: relative; }
+.plan li::before { content: ""; position: absolute; left: 2px; top: .45em; width: 10px; height: 6px; border-left: 2px solid var(--accent); border-bottom: 2px solid var(--accent); transform: rotate(-45deg); }
+.plan .btn { margin-top: auto; text-align: center; }
+
+.steps { list-style: none; padding: 0; margin: 40px 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 16px; counter-reset: s; }
+.steps li { counter-increment: s; border-top: 2px solid var(--accent); padding-top: 12px; font-size: .95rem; }
+.steps li::before { content: counter(s); display: block; font-weight: 700; color: var(--accent); }
+.steps b { display: block; }
+.steps span { color: var(--muted); }
+
+.small { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; margin-top: 40px; }
+.small h3 { font-size: 1.1rem; margin-bottom: 8px; }
+.addons { width: 100%; border-collapse: collapse; font-size: .95rem; }
+.addons td { padding: 7px 0; border-bottom: 1px solid var(--line); }
+.addons td:last-child { text-align: right; font-weight: 600; white-space: nowrap; }
+.terms { margin: 0; padding-left: 1.1em; display: grid; gap: 6px; color: var(--muted); font-size: .95rem; }
 
 /* Contact */
-.contact { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 32px; display: grid; gap: 12px; }
-.contact h2 { font-weight: 700; font-size: 1.7rem; }
-.contact p { margin: 0; color: var(--muted); max-width: 56ch; }
-.email-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 6px; }
-.email { font-family: var(--mono); font-size: 1rem; user-select: all; }
-.copy { font: 600 .85rem var(--body); padding: 6px 12px; border-radius: 999px; border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }
+.contact { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr); gap: 40px; align-items: start; }
+.contact .intro p { color: var(--muted); margin-top: 10px; }
+.mail { margin-top: 18px; display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.mail span { font-weight: 600; user-select: all; overflow-wrap: anywhere; }
+.copy { font: 600 .85rem var(--font); padding: 5px 12px; border-radius: 999px; border: 1px solid var(--accent); background: transparent; color: var(--accent); cursor: pointer; }
+form { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 24px; display: grid; gap: 14px; }
+.row2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
+label { display: grid; gap: 5px; font-size: .92rem; font-weight: 600; }
+input, select, textarea { font: 400 16px var(--font); color: var(--fg); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; width: 100%; }
+textarea { min-height: 120px; resize: vertical; }
+.hp { display: none; }
+.note { font-size: .92rem; color: var(--muted); }
+.note.ok { color: var(--accent); font-weight: 600; }
 
-footer { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); padding-top: 20px; }
+footer { padding-block: 28px 40px; color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); }
 
-@media (max-width: 720px) { .services, .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 560px) {
-  .wrap { padding-block: 24px 32px; gap: 28px; }
-  .services, .grid { grid-template-columns: 1fr; }
-  .contact { padding: 24px; }
+@media (max-width: 820px) {
+  .grid, .plans { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .contact, .small { grid-template-columns: minmax(0, 1fr); }
 }
-@media (prefers-reduced-motion: reduce) { .card { transition: none; } .card:hover { transform: none; } }
+@media (max-width: 600px) {
+  body { font-size: 16px; }
+  section { padding-block: 40px; }
+  .hero { padding-block: 40px 32px; }
+  .services, .grid, .plans, .row2 { grid-template-columns: minmax(0, 1fr); }
+  .top nav a:not(.btn) { display: none; }
+}
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .thumb img { transition: none; } }
 </style>
 </head>
 <body>
 
-<main class="wrap">
-  <header>
-    <h1>If it’s digital, I can help.</h1>
-    <p>Websites, automation tools, data, design, and the small details that make people click.</p>
-    <div class="jump">
-      <a class="btn primary" href="#work">See my work</a>
-      <a class="btn ghost" href="#contact">Get in touch</a>
-    </div>
-  </header>
+<header class="top">
+  <div class="wrap">
+    <a class="name" href="#">Sanya</a>
+    <nav aria-label="Main">
+      <a href="#work">Work</a>
+      <a href="#pricing">Pricing</a>
+      <a href="#contact">Contact</a>
+      <a class="btn primary" href="#contact">Get a quote</a>
+    </nav>
+  </div>
+</header>
 
-  <section aria-labelledby="do-h">
-    <div class="section-head">
-    </div>
-    <div class="services">
-      <div class="service"><h3>Websites</h3><p>Simple full sites, one-page portfolios, or landing pages.</p></div>
-      <div class="service"><h3>Website audits</h3><p>A clear review of what's happening on your website with actionable next steps.</p></div>
-      <div class="service"><h3>Automation tools</h3><p>Scripts and workflows that replace manual, repetitive tasks.</p></div>
-      <div class="service"><h3>Data analysis</h3><p>Dashboards and analyses that answer real business questions.</p></div>
-      <div class="service"><h3>Digital revamps</h3><p>Taking an outdated site, tool, or process and rebuilding it to be cleaner and easier to use.</p></div>
-      <div class="service"><h3>Design</h3><p>Social posts, decks, ebooks, flyers, and brand graphics, ready to use.</p></div>
-    </div>
-  </section>
+<main>
+  <div class="wrap">
 
-  <section id="work" aria-labelledby="work-h">
-    <div class="section-head">
-      <h2 id="work-h">Work Samples</h2>
-      <p>Client work, tools, apps & extensions.</p>
-    </div>
-    <div class="filters" id="filters" role="group" aria-label="Filter projects"></div>
-    <div class="grid" id="grid"></div>
-  </section>
+    <section class="hero" aria-label="Intro">
+      <h1>If it’s digital, I can help.</h1>
+      <p>Websites, automation tools, data, design, and the small details that make people click. Fixed prices, live in 7 days.</p>
+      <div class="actions">
+        <a class="btn primary" href="#work">See my work</a>
+        <a class="btn" href="#pricing">See pricing</a>
+      </div>
+      <ul class="services">
+        <li><b>Websites</b><span>Full sites, one-page portfolios and landing pages.</span></li>
+        <li><b>Website audits</b><span>A clear review of your site with next steps you can act on.</span></li>
+        <li><b>Automation tools</b><span>Scripts and workflows that replace repetitive tasks.</span></li>
+        <li><b>Data analysis</b><span>Dashboards that answer real business questions.</span></li>
+        <li><b>Digital revamps</b><span>Rebuilding an outdated site or process to be easier to use.</span></li>
+        <li><b>Design</b><span>Social posts, decks, ebooks, flyers and brand graphics.</span></li>
+      </ul>
+    </section>
 
-  <section id="contact" class="contact" aria-labelledby="contact-h">
-    <h2 id="contact-h">Have something in mind?</h2>
-    <p>A site that needs building or fixing, a process you're tired of doing manually, or data you want to make sense of. Tell me about it.</p>
-    <div class="email-row" id="email-row" hidden>
-      <span class="email" id="email"></span>
-      <button class="copy" id="copy" type="button">Copy</button>
-    </div>
-  </section>
+    <section id="work" aria-labelledby="work-h">
+      <div class="head">
+        <h2 id="work-h">Work samples</h2>
+        <div class="filters" id="filters" role="group" aria-label="Filter projects"></div>
+      </div>
+      <div class="grid" id="grid"></div>
+    </section>
 
-  <footer>Sanya · Mumbai</footer>
+    <section id="pricing" aria-labelledby="price-h">
+      <div class="head">
+        <h2 id="price-h">Pricing</h2>
+        <p>Fixed prices. You know the full cost before we start.</p>
+      </div>
+      <div class="plans" id="plans"></div>
+
+      <ol class="steps" aria-label="How a project works">
+        <li><b>Free call</b><span>20 minutes to understand what you need. I send a fixed quote.</span></li>
+        <li><b>Book</b><span>50% to book your week. You send text, logo and photos.</span></li>
+        <li><b>Design</b><span>Day 1–3: first design. Feedback rounds 1 and 2.</span></li>
+        <li><b>Build</b><span>Day 4–6: the working site. Feedback rounds 3 and 4.</span></li>
+        <li><b>Launch</b><span>Day 7: remaining 50%, then it goes live. 14 days of free fixes.</span></li>
+      </ol>
+
+      <div class="small">
+        <div>
+          <h3>Add-ons</h3>
+          <table class="addons"><tbody id="addons"></tbody></table>
+        </div>
+        <div>
+          <h3>Good to know</h3>
+          <ul class="terms">
+            <li>A feedback round is one combined list of changes, sent together.</li>
+            <li>The 7 days start once I have all your content.</li>
+            <li>Domain and hosting are in your name. You own everything.</li>
+            <li>Copywriting and stock photos are not included, but I can help.</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" aria-labelledby="contact-h">
+      <div class="contact">
+        <div class="intro">
+          <h2 id="contact-h" class="head" style="font-size:1.9rem;font-weight:700;margin:0">Have something in mind?</h2>
+          <p>A site that needs building or fixing, a process you're tired of doing manually, or data you want to make sense of. Tell me about it and I'll reply within a day.</p>
+          <div class="mail"><span id="email"></span><button class="copy" id="copy" type="button">Copy</button></div>
+        </div>
+
+          <form id="form">
+          <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
+          <div class="row2">
+            <label>Name<input id="f-name" name="name" required autocomplete="name"></label>
+            <label>Email<input id="f-email" name="email" type="email" required autocomplete="email"></label>
+          </div>
+          <label>What do you need?
+            <select id="f-need" name="need">
+              <option>Landing page</option>
+              <option>Starter site</option>
+              <option>Custom project</option>
+              <option>Website audit</option>
+              <option>Automation or data</option>
+              <option>Design</option>
+              <option>Something else</option>
+            </select>
+          </label>
+          <label>Tell me a bit more<textarea id="f-msg" name="message" required placeholder="What's the project, and when do you need it?"></textarea></label>
+          <button class="btn primary" type="submit">Send</button>
+          <p class="note" id="note" role="status">Goes straight to my inbox.</p>
+        </form>
+      </div>
+    </section>
+
+  </div>
 </main>
 
-<script>
-/* ===== Edit here =====
-   CONTACT_EMAIL: your email. Leave "" to hide the email line.
-   PROJECTS: add a new object to the list to add a project. Newest first.
-   category: one of "Websites", "Automation", "Data", "Fun"
-   art: one of "card", "pet", "sheets", "chart", "calm", "spark"
-   tint: 1–5 (thumbnail background colour)
-*/
-const CONTACT_EMAIL = "websitesbyphoenix@gmail.com";
+<footer>
+  <div class="wrap">Sanya · Mumbai</div>
+</footer>
 
+<script>
+{
+/* ===== Edit here ===== */
+const CONTACT_EMAIL = "websitesbyphoenix@gmail.com";
+const FORM_URL = "https://script.google.com/macros/s/AKfycbxAilEFkmKD-XmewAXBXoWUEQzhmugh5RpJ2DS3LnnhEJhu8VntLi6pG8iaudnDHaH3/exec";   // your Google Apps Script web app URL
+
+/* category: "Websites", "Automation", "Data" or "Apps" */
 const PROJECTS = [
-  {
-    title: "Calm Games",
-    image: "calm-games.png",
-    category: "Websites",
-    kind: "Web app",
-    blurb: "Gentle, ad-free, low-stimulation games for people recovering from brain injuries, dealing with anixety, or if you just want to take a few moments. About 15 simple games, a breathing exercise, and a simple resources page.",
-    tags: ["Web app", "Mindfullness", "Accessibility"],
-    link: "https://calm-recovery-games.netlify.app/",
-    linkText: "Visit site",
-    /*art: "calm", tint: 5*/
-  },
-  {
-    title: "Claytime",
-    image: "claytime.png",
-    category: "Websites",
-    kind: "Web app",
-    blurb: "A Strava-style stat card for POTTERY sessions. Enter what you made and how long you worked, and get a card ready to share to Instagram Stories and other social media platforms.",
-    tags: ["Web app", "Design"],
-    link: "https://claytime.art",
-    linkText: "claytime.art",
-    /*art: "card", tint: 2*/
-  },
-  {
-    title: "Weekly Order Automation",
-    category: "Automation",
-    kind: "Client work",
-    blurb: "A Google Apps Script for a retail client that builds weekly orders across several stores and suppliers, replacing a manual spreadsheet routine.",
-    tags: ["Apps Script", "Google Sheets", "Freelance"],
-    art: "sheets", tint: 3
-  },
-  {
-    title: "Portfolio Tracker",
-    category: "Data",
-    kind: "Personal tool",
-    blurb: "My own investment tracker for global holdings, built step by step in Google Sheets so every number is visible and easy to understand.",
-    tags: ["Google Sheets", "GOOGLEFINANCE"],
-    art: "chart", tint: 4
-  },
-  {
-    title: "Remind Me",
-    link: "remind-me.pdf",
-    linkText: "See how it works",
-    link2: "https://chromewebstore.google.com/detail/your-extension-id",
-    linkText2: "Add to Chrome",
-    category: "Fun",
-    kind: "Chrome extension",
-    blurb: "A Chrome extension that makes reminders nicer to get. A small dog or cat walks onto your screen carrying your reminder note at your set time.",
-    tags: ["Chrome extension", "JavaScript"],
-    art: "pet", tint: 1
-  }
+  { title: "Calm Games", image: "calm-games.png", category: "Websites", meta: "Web app",
+    blurb: "Gentle, ad-free, low-stimulation games for people recovering from brain injuries, dealing with anxiety, or wanting a few calm moments.",
+    links: [["Visit site", "https://calm-recovery-games.netlify.app/"]], art: "calm", tint: 5 },
+  { title: "Claytime", image: "claytime.png", category: "Websites", meta: "Web app",
+    blurb: "A Strava-style stat card for pottery sessions, ready to share to Instagram Stories.",
+    links: [["claytime.art", "https://claytime.art"]], art: "card", tint: 2 },
+  { title: "Weekly Order Automation", category: "Automation", meta: "Client work · Apps Script",
+    blurb: "A Google Apps Script that builds weekly orders across several stores and suppliers, replacing a manual spreadsheet routine.",
+    links: [], art: "sheets", tint: 3 },
+  { title: "Portfolio Tracker", category: "Data", meta: "Personal tool · Google Sheets",
+    blurb: "My own investment tracker for global holdings, built so every number is visible and easy to understand.",
+    links: [], art: "chart", tint: 4 },
+  { title: "Remind Me", category: "Apps", meta: "Chrome extension",
+    blurb: "Reminders that are nicer to get. A small dog or cat walks onto your screen carrying your note at the set time.",
+    links: [["See how it works", "remind-me.pdf"]], art: "pet", tint: 1 }
+    // Once it's on the Chrome Web Store, add ["Add to Chrome", "https://chromewebstore.google.com/detail/..."] to links
 ];
 
+const PLANS = [
+  { name: "Landing Page", for: "One page that gets people to book, buy or sign up.", price: "₹12,000",
+    items: ["1 custom-designed page", "4 feedback rounds", "Contact form and WhatsApp button", "Works on phones and laptops", "Basic SEO and Google setup", "Live in 7 days"] },
+  { name: "Starter Site", for: "Small businesses that need a proper website.", price: "₹24,000", pick: true,
+    items: ["Up to 5 pages", "4 feedback rounds", "Contact form, WhatsApp and Google Maps", "Works on phones and laptops", "Basic SEO and Google setup", "Live in 7–10 days"] },
+  { name: "Custom", for: "Online stores, web apps, automation and dashboards.", price: "From ₹40,000",
+    items: ["Scoped on a free call", "Fixed quote before we start", "Feedback rounds agreed upfront", "Timeline agreed upfront"] }
+];
+
+const ADDONS = [
+  ["Extra page", "₹2,000"],
+  ["Extra feedback round", "₹1,500"],
+  ["Website audit with written report", "₹3,000"],
+  ["Monthly care: small edits and updates", "₹1,500 / month"],
+  ["Domain and hosting", "At cost"]
+];
+/* ===== End of edit area ===== */
+
+const LABEL = { All: "All", Websites: "Websites", Automation: "Automation", Data: "Data", Apps: "Apps & Extensions" };
 const ART = {
   card: '<rect x="34" y="4" width="52" height="72" rx="8"/><path d="M46 22h28M46 34h18"/><path d="M46 58c4-10 10-14 14-14s10 4 14 14"/>',
-  pet: '<rect x="62" y="6" width="50" height="24" rx="8"/><path d="M72 30l-6 8"/><path d="M72 18h30"/><path d="M14 62c0-10 8-16 20-16h14c6 0 10-4 12-10l4 2c2 6-2 14-8 16v8"/><path d="M20 62v12M30 62v12M48 62v12"/>',
+  pet: '<rect x="62" y="6" width="50" height="24" rx="8"/><path d="M72 30l-6 8M72 18h30"/><path d="M14 62c0-10 8-16 20-16h14c6 0 10-4 12-10l4 2c2 6-2 14-8 16v8"/><path d="M20 62v12M30 62v12M48 62v12"/>',
   sheets: '<rect x="8" y="10" width="40" height="60" rx="6"/><path d="M8 30h40M8 50h40M28 10v60"/><path d="M56 40h22M70 32l8 8-8 8"/><rect x="86" y="18" width="26" height="44" rx="6"/><path d="M93 32h12M93 42h12M93 52h8"/>',
   chart: '<path d="M10 70h100"/><path d="M14 58l20-14 18 8 22-22 18 6 16-18"/><circle cx="108" cy="18" r="4" fill="currentColor"/>',
-  calm: '<circle cx="60" cy="40" r="10"/><circle cx="60" cy="40" r="22" opacity=".6"/><circle cx="60" cy="40" r="34" opacity=".3"/>',
-  spark: '<path d="M60 10v20M60 50v20M30 40h20M70 40h20M40 20l10 10M70 50l10 10M80 20L70 30M50 50L40 60"/>'
+  calm: '<circle cx="60" cy="40" r="10"/><circle cx="60" cy="40" r="22" opacity=".6"/><circle cx="60" cy="40" r="34" opacity=".3"/>'
 };
-
-const CATS = ["All", "Websites", "Automation", "Data", "Fun"];
-const CAT_LABEL = { All: "All", Websites: "Websites", Automation: "Automation", Data: "Data", Fun: "Apps & Extensions" };
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const $ = id => document.getElementById(id);
 let active = "All";
 
-const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
-
 function renderFilters() {
-  const el = document.getElementById("filters");
-  el.innerHTML = CATS
-    .map(c => {
-      const n = c === "All" ? PROJECTS.length : PROJECTS.filter(p => p.category === c).length;
-      if (!n) return "";
-      return `<button class="chip" type="button" data-cat="${c}" aria-pressed="${c === active}">${CAT_LABEL[c]}<span>${n}</span></button>`;
-    }).join("");
-  el.querySelectorAll(".chip").forEach(b => b.addEventListener("click", () => { active = b.dataset.cat; renderFilters(); renderGrid(); }));
+  const cats = ["All", ...new Set(PROJECTS.map(p => p.category))];
+  $("filters").innerHTML = cats.map(c => {
+    const n = c === "All" ? PROJECTS.length : PROJECTS.filter(p => p.category === c).length;
+    return `<button class="chip" type="button" data-c="${esc(c)}" aria-pressed="${c === active}">${esc(LABEL[c] || c)}<span>${n}</span></button>`;
+  }).join("");
 }
-
 function renderGrid() {
   const list = active === "All" ? PROJECTS : PROJECTS.filter(p => p.category === active);
-  document.getElementById("grid").innerHTML = list.map(p => `
+  $("grid").innerHTML = list.map(p => `
     <article class="card">
       <div class="thumb" style="background: var(--t${p.tint || 1})">
-        ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy">` : `<svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ART[p.art] || ART.spark}</svg>`}
+        <svg viewBox="0 0 120 80" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ART[p.art] || ART.calm}</svg>
+        ${p.image ? `<img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy" onerror="this.remove()">` : ""}
       </div>
-      <div class="body">
-        <span class="kind">${esc(p.kind || p.category)}</span>
-        <h3>${esc(p.title)}</h3>
-        <p>${esc(p.blurb)}</p>
-        <div class="tags">${(p.tags || []).map(t => `<span>${esc(t)}</span>`).join("")}</div>
-        ${p.link || p.link2 ? `<div class="links">${p.link ? `<a class="link" href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.linkText || "View")} →</a>` : ""}${p.link2 ? `<a class="link" href="${esc(p.link2)}" target="_blank" rel="noopener">${esc(p.linkText2 || "View")} →</a>` : ""}</div>` : ""}
-      </div>
+      <h3>${esc(p.title)}</h3>
+      <div class="meta">${esc(p.meta)}</div>
+      <p>${esc(p.blurb)}</p>
+      ${p.links.length ? `<div class="links">${p.links.map(l => `<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])} →</a>`).join("")}</div>` : ""}
     </article>`).join("");
 }
+$("filters").addEventListener("click", e => {
+  const b = e.target.closest(".chip");
+  if (!b) return;
+  active = b.dataset.c; renderFilters(); renderGrid();
+});
+renderFilters(); renderGrid();
 
-if (CONTACT_EMAIL) {
-  document.getElementById("email").textContent = CONTACT_EMAIL;
-  document.getElementById("email-row").hidden = false;
-  const btn = document.getElementById("copy");
-  btn.addEventListener("click", () => {
-    const done = () => { btn.textContent = "Copied"; setTimeout(() => btn.textContent = "Copy", 1500); };
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(CONTACT_EMAIL).then(done).catch(() => window.getSelection().selectAllChildren(document.getElementById("email")));
-    } else {
-      window.getSelection().selectAllChildren(document.getElementById("email"));
-    }
-  });
+$("plans").innerHTML = PLANS.map(p => `
+  <article class="plan${p.pick ? " pick" : ""}">
+    ${p.pick ? `<span class="tag">Most popular</span>` : ""}
+    <h3>${esc(p.name)}</h3>
+    <p class="for">${esc(p.for)}</p>
+    <div class="price">${esc(p.price)} <small>one-time</small></div>
+    <ul>${p.items.map(i => `<li>${esc(i)}</li>`).join("")}</ul>
+    <a class="btn${p.pick ? " primary" : ""}" href="#contact" data-need="${esc(p.name === "Starter Site" ? "Starter site" : p.name === "Landing Page" ? "Landing page" : "Custom project")}">Get started</a>
+  </article>`).join("");
+$("addons").innerHTML = ADDONS.map(a => `<tr><td>${esc(a[0])}</td><td>${esc(a[1])}</td></tr>`).join("");
+
+/* "Get started" picks the matching option in the form */
+$("plans").addEventListener("click", e => {
+  const a = e.target.closest("[data-need]");
+  if (a) $("f-need").value = a.dataset.need;
+});
+
+/* Contact */
+$("email").textContent = CONTACT_EMAIL;
+$("copy").addEventListener("click", () => {
+  const b = $("copy");
+  const done = () => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500); };
+  const pick = () => window.getSelection().selectAllChildren($("email"));
+  if (navigator.clipboard) navigator.clipboard.writeText(CONTACT_EMAIL).then(done).catch(pick); else pick();
+});
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  const form = e.target, note = $("note"), btn = form.querySelector("button[type=submit]");
+  if (FORM_URL.startsWith("PASTE")) {
+    note.textContent = "The form isn't connected yet. Please email me directly for now.";
+    return;
+  }
+  btn.disabled = true; btn.textContent = "Sending…";
+  try {
+    await fetch(FORM_URL, { method: "POST", mode: "no-cors", body: new URLSearchParams(new FormData(form)) });
+    form.reset();
+    note.textContent = "Thanks! Your message was sent. I'll reply within a day.";
+    note.classList.add("ok");
+  } catch (err) {
+    note.textContent = "Something went wrong. Please email me directly.";
+  }
+  btn.disabled = false; btn.textContent = "Send";
+});
 }
-
-renderFilters();
-renderGrid();
 </script>
 </body>
 </html>
