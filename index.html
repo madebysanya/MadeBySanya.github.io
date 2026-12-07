@@ -315,7 +315,7 @@ footer { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line
    art: one of "card", "pet", "sheets", "chart", "calm", "spark"
    tint: 1–5 (thumbnail background colour)
 */
-const CONTACT_EMAIL = "websitesbyphoenix@gmail.com";
+
 const FORM_URL = "https://script.google.com/macros/s/AKfycbxAilEFkmKD-XmewAXBXoWUEQzhmugh5RpJ2DS3LnnhEJhu8VntLi6pG8iaudnDHaH3/exec";
 
 const PROJECTS = [
@@ -426,19 +426,6 @@ function renderGrid() {
     </article>`).join("");
 }
 
-if (CONTACT_EMAIL) {
-  document.getElementById("email").textContent = CONTACT_EMAIL;
-  document.getElementById("email-row").hidden = false;
-  const btn = document.getElementById("copy");
-  btn.addEventListener("click", () => {
-    const done = () => { btn.textContent = "Copied"; setTimeout(() => btn.textContent = "Copy", 1500); };
-    if (navigator.clipboard) {
-      navigator.clipboard.writeText(CONTACT_EMAIL).then(done).catch(() => window.getSelection().selectAllChildren(document.getElementById("email")));
-    } else {
-      window.getSelection().selectAllChildren(document.getElementById("email"));
-    }
-  });
-}
 
 document.getElementById("form").addEventListener("submit", async e => {
   e.preventDefault();
