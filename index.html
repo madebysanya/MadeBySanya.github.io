@@ -8,7 +8,7 @@
 <meta name="description" content="Sanya builds websites, audits them, writes better CTAs, builds automation tools, analyses data and revamps digital projects.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://api.fontshare.com/v2/css?f[]=bespoke-serif@400,500,700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500;6..72,600;6..72,700&family=Public+Sans:wght@400;500;600&display=swap">
 <style>
 /* Layout: one narrow column. Intro, what I do (6 short blocks), filterable project grid, contact. */
 :root {
@@ -21,8 +21,8 @@
   --accent-fg: #ffffff;
   --t1: #e4efe9; --t2: #f3e9dc; --t3: #e6e9f3; --t4: #efe6ef; --t5: #e3eef2;
   --ink: #27413a;
-  --display: "Bespoke Serif", Georgia, serif;
-  --body: "Bespoke Serif", Georgia, serif;
+  --display: "Newsreader", Georgia, serif;
+  --body: "Public Sans", system-ui, sans-serif;
   --mono: "JetBrains Mono", ui-monospace, Menlo, monospace;
 }
 @media (prefers-color-scheme: dark) {
@@ -39,7 +39,7 @@
   --t1: #1f2d28; --t2: #2d271f; --t3: #222634; --t4: #2c2230; --t5: #1d2a2f; --ink: #cfe3dc;
   color-scheme: dark;
 }
-[hidden] { display: none !important; }  
+[hidden] { display: none !important; }
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; }
 .wrap {
   max-width: 1000px; margin: 0 auto;
@@ -190,8 +190,7 @@ footer { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line
   <section id="contact" class="contact" aria-labelledby="contact-h">
     <h2 id="contact-h">Have something in mind?</h2>
     <p>A site that needs building or fixing, a process you're tired of doing manually, or data you want to make sense of. Tell me about it.</p>
-    <p class="price-link">Transparent Pricing <a href="#pricing" target="_blank">See pricing →</a></p>
-    <form class="form" id="form">
+    <p class="price-link">Want to see costs first? <a href="#pricing" target="_blank">See pricing →</a></p>
     <form class="form" id="form">
       <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
       <div class="two">
@@ -305,6 +304,7 @@ footer { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line
     <a class="btn primary" href="#contact">Get in touch</a>
   </section>
 
+  <footer>Sanya · Mumbai</footer>
 </main>
 
 <script>
@@ -320,6 +320,16 @@ const CONTACT_EMAIL = "websitesbyphoenix@gmail.com";
 const FORM_URL = "https://script.google.com/macros/s/AKfycbxAilEFkmKD-XmewAXBXoWUEQzhmugh5RpJ2DS3LnnhEJhu8VntLi6pG8iaudnDHaH3/exec";
 
 const PROJECTS = [
+  {
+    title: "Font Pair Tester",
+    category: "Fun",
+    kind: "Web app",
+    blurb: "A free tool to try heading and body font pairings on your own words, then copy the code. 18 pairings, four backgrounds, saved favourites and share links.",
+    tags: ["Web app", "Typography", "Design tool"],
+    link: "font-tester.html",
+    linkText: "Try it",
+    art: "spark", tint: 5
+  },
   {
     title: "Calm Games",
     image: "calm-games.png",
