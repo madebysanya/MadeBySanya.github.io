@@ -111,6 +111,8 @@ section { display: grid; gap: 16px; }
 .form button { justify-self: start; font: 600 1rem var(--body); cursor: pointer; }
 .hp { display: none; }
 .form-note { font-size: .92rem; }
+.contact .price-link { color: var(--fg); }
+.price-link a { color: var(--accent); font-weight: 600; text-decoration: underline; text-underline-offset: 3px; }
 
 footer { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); padding-top: 20px; }
 
@@ -188,6 +190,8 @@ footer { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line
   <section id="contact" class="contact" aria-labelledby="contact-h">
     <h2 id="contact-h">Have something in mind?</h2>
     <p>A site that needs building or fixing, a process you're tired of doing manually, or data you want to make sense of. Tell me about it.</p>
+    <p class="price-link">Transparent Pricing <a href="#pricing" target="_blank">See pricing →</a></p>
+    <form class="form" id="form">
     <form class="form" id="form">
       <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off">
       <div class="two">
@@ -228,7 +232,6 @@ footer { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line
           <li>Live in 7 days</li>
         </ul>
         <a class="btn ghost" href="#contact">Get in touch</a>
-        <a class="btn ghost" href="#pricing" target="_blank">Pricing</a>
       </article>
 
       <article class="plan">
