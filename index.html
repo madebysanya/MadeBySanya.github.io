@@ -71,26 +71,28 @@ section { display: grid; gap: 24px; }
 .service p { margin: 0; color: var(--muted); font-size: .95rem; }
 
 /* Work */
-.filters { display: flex; flex-wrap: wrap; gap: 4px 22px; }
-.chip { font: 600 1rem var(--body); padding: 4px 0; border: 0; border-bottom: 2px solid transparent; background: none; color: var(--muted); cursor: pointer; }
-.chip span { font-size: .7rem; vertical-align: super; margin-left: 2px; }
-.chip[aria-pressed="true"] { color: var(--fg); border-color: var(--fg); }
+.filters { display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font: 500 .9rem var(--body); padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--fg); cursor: pointer; }
+.chip span { font-family: var(--mono); font-size: .75rem; color: var(--muted); margin-left: 4px; }
+.chip[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--accent-fg); }
+.chip[aria-pressed="true"] span { color: var(--accent-fg); opacity: .8; }
 .chip:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-.grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 28px; }
-.card { background: var(--surface); border: 1.5px solid var(--fg); border-radius: 6px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; }
-.thumb { position: relative; overflow: hidden; aspect-ratio: 16 / 9; max-width: 100%; display: grid; place-items: center; color: var(--ink); border-bottom: 1.5px solid var(--fg); }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; transition: transform .2s ease, border-color .2s ease; }
+.card:hover { transform: translateY(-3px); border-color: var(--accent); }
+.thumb { position: relative; overflow: hidden; aspect-ratio: 16 / 9; max-width: 100%; display: grid; place-items: center; color: var(--ink); }
 .thumb svg { width: 40%; height: auto; }
-.thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; transition: transform .4s ease; }
-.card:hover .thumb img { transform: scale(1.03); }
-.body { padding: 20px 22px 24px; display: grid; gap: 8px; align-content: start; flex: 1; }
-.kind { font-size: .9rem; color: var(--muted); }
-.body h3 { font-weight: 500; font-size: 1.5rem; line-height: 1.2; }
-.body p { margin: 0; color: var(--muted); }
-.body .tags { color: var(--accent); font-size: .95rem; font-weight: 600; }
-.link { color: var(--fg); font-weight: 600; text-decoration: underline; text-underline-offset: 4px; text-decoration-thickness: 1.5px; }
-.link:hover { color: var(--accent); }
-.links { display: flex; flex-wrap: wrap; gap: 6px 20px; margin-top: 6px; }
+.thumb img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: block; }
+.body { padding: 16px 18px 18px; display: grid; gap: 8px; align-content: start; flex: 1; }
+.kind { font-family: var(--mono); font-size: .68rem; letter-spacing: .05em; text-transform: uppercase; color: var(--muted); }
+.body h3 { font-weight: 500; font-size: 1.15rem; line-height: 1.2; }
+.body p { margin: 0; color: var(--muted); font-size: .92rem; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 2px; }
+.tags span { font-family: var(--mono); font-size: .68rem; padding: 2px 7px; border-radius: 999px; background: var(--bg); color: var(--muted); border: 1px solid var(--line); }
+.link { margin-top: 2px; color: var(--accent); font-weight: 600; font-size: .92rem; text-decoration: none; justify-self: start; }
+.link:hover { text-decoration: underline; }
+.links { display: flex; flex-wrap: wrap; gap: 4px 16px; }
 
 /* Contact */
 .contact { background: var(--surface); border: 1px solid var(--line); border-radius: 18px; padding: 32px; display: grid; gap: 12px; }
@@ -102,7 +104,7 @@ section { display: grid; gap: 24px; }
 
 footer { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line); padding-top: 20px; }
 
-@media (max-width: 720px) { .services { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 720px) { .services, .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) {
   .wrap { padding-block: 32px 32px; gap: 40px; }
   .services, .grid { grid-template-columns: 1fr; }
@@ -257,7 +259,7 @@ function renderGrid() {
         <span class="kind">${esc(p.kind || p.category)}</span>
         <h3>${esc(p.title)}</h3>
         <p>${esc(p.blurb)}</p>
-        <p class="tags">${(p.tags || []).map(esc).join(" · ")}</p>
+        <div class="tags">${(p.tags || []).map(t => `<span>${esc(t)}</span>`).join("")}</div>
         ${p.link || p.link2 ? `<div class="links">${p.link ? `<a class="link" href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.linkText || "View")} →</a>` : ""}${p.link2 ? `<a class="link" href="${esc(p.link2)}" target="_blank" rel="noopener">${esc(p.linkText2 || "View")} →</a>` : ""}</div>` : ""}
       </div>
     </article>`).join("");
