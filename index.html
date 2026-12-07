@@ -41,11 +41,11 @@
 }
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--body); font-size: 16px; line-height: 1.6; }
 .wrap {
-  max-width: 920px; margin: 0 auto;
+  max-width: 1180px; margin: 0 auto;
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
-  padding-block: 40px 48px;
-  display: grid; gap: 48px;
+  padding-block: 32px 40px;
+  display: grid; gap: 36px;
 }
 .eyebrow { font-family: var(--mono); font-size: .78rem; letter-spacing: .06em; text-transform: uppercase; color: var(--accent); }
 h1, h2, h3 { font-family: var(--display); margin: 0; text-wrap: balance; }
@@ -59,7 +59,7 @@ header p { margin: 0; color: var(--muted); font-size: 1.05rem; max-width: 62ch; 
 .btn.primary { background: var(--accent); color: var(--accent-fg); }
 .btn.ghost { color: var(--accent); }
 
-section { display: grid; gap: 24px; }
+section { display: grid; gap: 20px; }
 .section-head { display: grid; gap: 6px; }
 .section-head h2 { font-weight: 700; font-size: 1.7rem; letter-spacing: -0.01em; }
 .section-head p { margin: 0; color: var(--muted); }
@@ -78,7 +78,7 @@ section { display: grid; gap: 24px; }
 .chip[aria-pressed="true"] span { color: var(--accent-fg); opacity: .8; }
 .chip:focus-visible, a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 
-.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
+.grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; transition: transform .2s ease, border-color .2s ease; }
 .card:hover { transform: translateY(-3px); border-color: var(--accent); }
 .thumb { position: relative; overflow: hidden; aspect-ratio: 16 / 9; max-width: 100%; display: grid; place-items: center; color: var(--ink); }
@@ -106,7 +106,7 @@ footer { color: var(--muted); font-size: .9rem; border-top: 1px solid var(--line
 
 @media (max-width: 720px) { .services, .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 @media (max-width: 560px) {
-  .wrap { padding-block: 32px 32px; gap: 40px; }
+  .wrap { padding-block: 24px 32px; gap: 28px; }
   .services, .grid { grid-template-columns: 1fr; }
   .contact { padding: 24px; }
 }
