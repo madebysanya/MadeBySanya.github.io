@@ -35,15 +35,10 @@ a { color: inherit; }
 @keyframes blink { 50% { opacity: .25; } }
 
 /* Hero */
-.hero { border-bottom: 1px solid var(--rule); overflow: hidden; }
+.hero { position: relative; min-height: min(calc(80svh - 45px), 660px); display: flex; flex-direction: column; justify-content: flex-end; border-bottom: 1px solid var(--rule); overflow: hidden; }
+.hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .hero .meta { position: relative; display: flex; justify-content: space-between; gap: 16px; padding-top: 16px; padding-bottom: 10px; font-size: .84rem; border-bottom: 1px solid var(--rule); background: var(--paper); }
-.bigline { position: relative; background: var(--paper); font-family: var(--big); font-weight: 400; text-transform: uppercase; line-height: .86; white-space: nowrap; margin: 0; letter-spacing: .005em; font-size: 12vw; padding-top: clamp(28px, 6vw, 72px); padding-bottom: 12px; user-select: none; }
-.bigline .ch { display: inline-block; text-align: center; transform-origin: 50% 100%; transition: transform .3s ease; cursor: default; }
-.bigline .ch.f1 { font-family: var(--serif); font-style: italic; font-weight: 400; }
-.bigline .ch.f2 { font-family: var(--sans); font-weight: 600; }
-.bigline .ch.f3 { font-family: var(--serif); font-weight: 500; }
-.tip { color: var(--muted); white-space: nowrap; }
-@media (hover: none) { .tip { display: none; } }
+.bigline { position: relative; background: var(--paper); font-family: var(--big); font-weight: 400; text-transform: uppercase; line-height: .86; white-space: nowrap; margin: 0; letter-spacing: .005em; font-size: 12vw; padding-top: 14px; padding-bottom: 6px; }
 .bigline .plus { font-family: var(--sans); font-weight: 400; font-size: .22em; vertical-align: .9em; margin: 0 .25em; }
 
 /* Intro */
@@ -174,6 +169,7 @@ footer a { text-underline-offset: 3px; }
   .cell { border-right: 0 !important; min-height: 0; }
   .work-grid { grid-template-columns: minmax(0, 1fr); }
   .card:nth-child(n) { border-right: 0; }
+  .hero { min-height: 64svh; }
   .cgrid, .pr-two { grid-template-columns: minmax(0, 1fr); }
   .cgrid > div, .cgrid > div + div, .pr-two > div, .pr-two > div + div { padding: 24px 0; border-left: 0; }
   .cgrid > div + div, .pr-two > div + div { border-top: 1px solid var(--rule); }
@@ -184,5 +180,5 @@ footer a { text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .avail .dot { animation: none; }
-  .media img, .media video, .bigline .ch { transition: none; }
+  .media img, .media video { transition: none; }
 }
