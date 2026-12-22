@@ -41,7 +41,7 @@ let active = "All";
 /* Smooth scrolling (Lenis). If it can't load, the page scrolls normally. */
 let lenis = null;
 if (window.Lenis && !reduce) {
-  lenis = new Lenis({ duration: 1.15, smoothWheel: true });
+   lenis = new Lenis({ lerp: 0.12, smoothWheel: true });
   const raf = time => { lenis.raf(time); requestAnimationFrame(raf); };
   requestAnimationFrame(raf);
 }
