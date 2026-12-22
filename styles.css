@@ -1,8 +1,8 @@
 /* Made by Sanya — styles
    Colours and fonts live in :root. Change them there and the whole site follows. */
 :root {
-  --paper: #eeebf5;              /* page background: very light lavender */
-  --paper-soft: rgba(238, 235, 245, .7);
+   --paper: #f6f4fa;              /* page background: very light lavender */
+  --paper-soft: rgba(246, 244, 250, .7);
   --ink: #121212;
   --muted: #5b5a63;
   --grid: rgba(18, 18, 18, .09);
