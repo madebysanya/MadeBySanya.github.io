@@ -104,37 +104,57 @@ fitAll();
 document.fonts && document.fonts.ready.then(fitAll);
 addEventListener("resize", fitAll);
 
-/* Hero: hover a letter to change its font. Letters near your cursor stretch a little. */
-const big = $("bigline");
-const FONTS = ["f1", "f2", "f3"];
-big.innerHTML = [..."Creativity+Technology"].map(c => c === "+"
-  ? '<span class="plus" aria-hidden="true">+</span>'
-  : `<span class="ch" aria-hidden="true">${c}</span>`).join("");
-const letters = [...big.querySelectorAll(".ch")];
-function lockWidths() {
-  letters.forEach(l => { l.classList.remove(...FONTS); l.style.width = ""; l.style.transform = ""; });
-  fitAll();
-  letters.forEach(l => { l.style.width = l.getBoundingClientRect().width + "px"; });
+/* Hero: a grid of tiles with curved lines. Tiles turn as your cursor passes,
+   so the paths reconnect into new patterns. Click to turn a whole patch. */
+const cv = $("lines"), ctx = cv.getContext("2d");
+let W = 0, H = 0, tiles = [], TS = 56, cols = 0, rows = 0, mx = -9999, my = -9999, lastTile = -1, last = performance.now();
+function size() {
+  const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+  W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr;
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  TS = W < 640 ? 44 : 56;
+  const c = Math.ceil(W / TS) + 1, rw = Math.ceil(H / TS) + 1;
+  if (c !== cols || rw !== rows) {
+    cols = c; rows = rw;
+    tiles = Array.from({ length: cols * rows }, () => { const q = Math.floor(Math.random() * 4) * Math.PI / 2; return { a: q, t: q }; });
+  }
 }
-big.addEventListener("pointerover", e => {
-  const l = e.target.closest(".ch");
-  if (!l) return;
-  const cur = FONTS.findIndex(f => l.classList.contains(f));
-  l.classList.remove(...FONTS);
-  const next = cur + 1;
-  if (next < FONTS.length) l.classList.add(FONTS[next]);
+function tileAt(x, y) { const i = Math.floor(x / TS), j = Math.floor(y / TS); return (i >= 0 && j >= 0 && i < cols && j < rows) ? j * cols + i : -1; }
+function draw(now) {
+  const dt = Math.min(50, now - last); last = now;
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = "#121212"; ctx.lineWidth = 1.4;
+  if (!reduce && Math.random() < dt / 600) tiles[Math.floor(Math.random() * tiles.length)].t += Math.PI / 2;
+  const h = TS / 2;
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const tl = tiles[j * cols + i];
+    tl.a += (tl.t - tl.a) * (reduce ? 1 : Math.min(1, dt / 140));
+    const x = i * TS, y = j * TS;
+    const near = Math.max(0, 1 - Math.hypot(x + h - mx, y + h - my) / 220);
+    ctx.globalAlpha = .38 + near * .55;
+    ctx.save(); ctx.translate(x + h, y + h); ctx.rotate(tl.a);
+    ctx.beginPath(); ctx.arc(-h, -h, h, 0, Math.PI / 2); ctx.stroke();
+    ctx.beginPath(); ctx.arc(h, h, h, Math.PI, Math.PI * 1.5); ctx.stroke();
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+  if (!reduce) requestAnimationFrame(draw);
+}
+const hero = document.querySelector(".hero");
+hero.addEventListener("pointermove", e => {
+  const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top;
+  const k = tileAt(mx, my);
+  if (k >= 0 && k !== lastTile) { tiles[k].t += Math.PI / 2; lastTile = k; }
+  if (reduce) draw(performance.now());
 });
-big.addEventListener("pointermove", e => {
-  if (reduce) return;
-  letters.forEach(l => {
-    const r = l.getBoundingClientRect(), d = Math.abs(e.clientX - (r.left + r.width / 2));
-    l.style.transform = `scaleY(${(1 + .18 * Math.max(0, 1 - d / 170)).toFixed(3)})`;
-  });
+hero.addEventListener("pointerleave", () => { mx = my = -9999; lastTile = -1; });
+hero.addEventListener("pointerdown", e => {
+  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
+  for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) { const k = tileAt(x + di * TS, y + dj * TS); if (k >= 0) tiles[k].t += Math.PI / 2; }
+  if (reduce) draw(performance.now());
 });
-big.addEventListener("pointerleave", () => letters.forEach(l => { l.style.transform = ""; }));
-lockWidths();
-document.fonts && document.fonts.ready.then(lockWidths);
-addEventListener("resize", lockWidths);
+size(); addEventListener("resize", () => { size(); if (reduce) draw(performance.now()); });
+requestAnimationFrame(draw);
 
 /* Year */
 $("year").textContent = new Date().getFullYear();
@@ -166,7 +186,7 @@ function route() {
   const onPricing = location.hash === "#pricing";
   $("home").hidden = onPricing;
   $("pricing").hidden = !onPricing;
-  if (!onPricing) lockWidths();
+  if (!onPricing) { size(); fitAll(); }
   if (onPricing || location.hash === "#home" || !location.hash) { scrollTo(0, 0); return; }
   const target = document.querySelector(location.hash);
   if (target) target.scrollIntoView();
