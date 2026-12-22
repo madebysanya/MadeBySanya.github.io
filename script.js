@@ -38,19 +38,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let active = "All";
 
-/* Smooth scrolling (Lenis). If it can't load, the page scrolls normally. */
-let lenis = null;
-if (window.Lenis && !reduce) {
-   lenis = new Lenis({ lerp: 0.12, smoothWheel: true });
-  const raf = time => { lenis.raf(time); requestAnimationFrame(raf); };
-  requestAnimationFrame(raf);
-}
-function scrollToEl(el) {
-  if (lenis) lenis.scrollTo(el, { offset: -50 });
-  else el.scrollIntoView({ behavior: reduce ? "auto" : "smooth" });
-}
-
-/* Work: filters and list */
+/* Work: filters and cards */
 function media(p) {
   if (p.video) {
     return `<div class="media"><video muted loop playsinline preload="none"${p.image ? ` poster="${esc(p.image)}"` : ""} aria-label="${esc(p.title)} preview"><source src="${esc(p.video)}" type="video/mp4"></video></div>`;
@@ -62,17 +50,16 @@ function media(p) {
 }
 function renderFilters() {
   const cats = ["All", ...new Set(PROJECTS.map(p => p.category))];
-  $("filters").innerHTML = cats.map(c => {
-    const n = c === "All" ? PROJECTS.length : PROJECTS.filter(p => p.category === c).length;
-    return `<button type="button" data-c="${esc(c)}" aria-pressed="${c === active}">${esc(LABEL[c] || c)}<sup>${n}</sup></button>`;
-  }).join("");
+  $("filters").innerHTML = cats.map(c =>
+    `<button type="button" data-c="${esc(c)}" aria-pressed="${c === active}">${esc(LABEL[c] || c)}</button>`).join("");
 }
 function renderList() {
   const list = active === "All" ? PROJECTS : PROJECTS.filter(p => p.category === active);
   $("list").innerHTML = list.map(p => `
-    <article class="proj gutter">
+    <article class="card">
       ${media(p)}
-      <div><h3>${esc(p.title)}</h3><span class="kind">${esc(p.kind)}</span></div>
+      <h3>${esc(p.title)}</h3>
+      <span class="kind">${esc(p.kind)}</span>
       <p>${esc(p.blurb)}</p>
       <div class="links">${p.links.map(l => `<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])} ↗</a>`).join("")}</div>
     </article>`).join("");
@@ -100,7 +87,8 @@ function watchVideos() {
 }
 renderFilters(); renderList();
 
-/* Hero: fit the big lines to the full width */
+/* Big lines: fit to the width. SIZE below 1 makes them a little smaller. */
+const SIZE = .96;
 function fit(el) {
   const cs = getComputedStyle(el), pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
   el.style.width = "";
@@ -109,53 +97,44 @@ function fit(el) {
   el.style.width = "max-content";
   const inner = el.getBoundingClientRect().width - pad;
   el.style.width = "";
-  el.style.fontSize = Math.floor(100 * avail / inner * .995) + "px";
+  el.style.fontSize = Math.floor(100 * avail / inner * SIZE) + "px";
 }
 const fitAll = () => { fit($("bigline")); fit(document.querySelector(".say")); };
 fitAll();
 document.fonts && document.fonts.ready.then(fitAll);
 addEventListener("resize", fitAll);
 
-/* Hero: a grid of short lines that slowly turn, and point at the cursor */
-const cv = $("lines"), ctx = cv.getContext("2d");
-let W = 0, H = 0, mx = -9999, my = -9999, t0 = performance.now();
-function size() {
-  const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
-  W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr;
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+/* Hero: hover a letter to change its font. Letters near your cursor stretch a little. */
+const big = $("bigline");
+const FONTS = ["f1", "f2", "f3"];
+big.innerHTML = [..."Creativity+Technology"].map(c => c === "+"
+  ? '<span class="plus" aria-hidden="true">+</span>'
+  : `<span class="ch" aria-hidden="true">${c}</span>`).join("");
+const letters = [...big.querySelectorAll(".ch")];
+function lockWidths() {
+  letters.forEach(l => { l.classList.remove(...FONTS); l.style.width = ""; l.style.transform = ""; });
+  fitAll();
+  letters.forEach(l => { l.style.width = l.getBoundingClientRect().width + "px"; });
 }
-function draw(now) {
-  const t = (now - t0) / 1000;
-  ctx.clearRect(0, 0, W, H);
-  ctx.strokeStyle = "#121212"; ctx.fillStyle = "#121212"; ctx.lineCap = "round";
-  const gap = W < 640 ? 26 : 32;
-  const cols = Math.ceil(W / gap) + 1, rows = Math.ceil(H / gap) + 1;
-  const ox = (W - (cols - 1) * gap) / 2, oy = (H - (rows - 1) * gap) / 2;
-  for (let j = 0; j < rows; j++) {
-    for (let i = 0; i < cols; i++) {
-      const x = ox + i * gap, y = oy + j * gap;
-      const dx = mx - x, dy = my - y, d = Math.hypot(dx, dy);
-      const near = Math.max(0, 1 - d / 260);
-      const idle = Math.sin(i * .35 + t * .6) + Math.cos(j * .3 - t * .45);
-      const a = near > 0 ? Math.atan2(dy, dx) * near + idle * (1 - near) : idle;
-      const len = gap * (.28 + .32 * near);
-      ctx.lineWidth = 1 + near * 1.2;
-      ctx.globalAlpha = .35 + .55 * near;
-      ctx.beginPath();
-      ctx.moveTo(x - Math.cos(a) * len, y - Math.sin(a) * len);
-      ctx.lineTo(x + Math.cos(a) * len, y + Math.sin(a) * len);
-      ctx.stroke();
-      if ((i + j * 3) % 11 === 0) { ctx.globalAlpha = .7; ctx.fillRect(x - 2, y - 2, 4, 4); }
-    }
-  }
-  ctx.globalAlpha = 1;
-  if (!reduce) requestAnimationFrame(draw);
-}
-const hero = document.querySelector(".hero");
-hero.addEventListener("mousemove", e => { const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top; if (reduce) draw(performance.now()); });
-hero.addEventListener("mouseleave", () => { mx = my = -9999; });
-size(); addEventListener("resize", () => { size(); if (reduce) draw(performance.now()); });
-requestAnimationFrame(draw);
+big.addEventListener("pointerover", e => {
+  const l = e.target.closest(".ch");
+  if (!l) return;
+  const cur = FONTS.findIndex(f => l.classList.contains(f));
+  l.classList.remove(...FONTS);
+  const next = cur + 1;
+  if (next < FONTS.length) l.classList.add(FONTS[next]);
+});
+big.addEventListener("pointermove", e => {
+  if (reduce) return;
+  letters.forEach(l => {
+    const r = l.getBoundingClientRect(), d = Math.abs(e.clientX - (r.left + r.width / 2));
+    l.style.transform = `scaleY(${(1 + .18 * Math.max(0, 1 - d / 170)).toFixed(3)})`;
+  });
+});
+big.addEventListener("pointerleave", () => letters.forEach(l => { l.style.transform = ""; }));
+lockWidths();
+document.fonts && document.fonts.ready.then(lockWidths);
+addEventListener("resize", lockWidths);
 
 /* Year */
 $("year").textContent = new Date().getFullYear();
@@ -187,13 +166,10 @@ function route() {
   const onPricing = location.hash === "#pricing";
   $("home").hidden = onPricing;
   $("pricing").hidden = !onPricing;
-  if (!onPricing) { size(); fitAll(); }
-  if (onPricing || location.hash === "#home" || !location.hash) {
-    if (lenis) lenis.scrollTo(0, { immediate: true }); else scrollTo(0, 0);
-    return;
-  }
+  if (!onPricing) lockWidths();
+  if (onPricing || location.hash === "#home" || !location.hash) { scrollTo(0, 0); return; }
   const target = document.querySelector(location.hash);
-  if (target) scrollToEl(target);
+  if (target) target.scrollIntoView();
 }
 addEventListener("hashchange", route);
 route();
