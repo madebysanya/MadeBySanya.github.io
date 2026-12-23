@@ -87,9 +87,8 @@ function watchVideos() {
 }
 renderFilters(); renderList();
 
-/* Big lines: fit to the width. SIZE below 1 makes them a little smaller. */
-const SIZE = .96;
-function fit(el) {
+/* Big lines: fit to the width. The number is how much of the width they fill (1 = all of it). */
+function fit(el, SIZE, maxH) {
   const cs = getComputedStyle(el), pad = parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight);
   el.style.width = "";
   const avail = el.clientWidth - pad;
@@ -97,61 +96,79 @@ function fit(el) {
   el.style.width = "max-content";
   const inner = el.getBoundingClientRect().width - pad;
   el.style.width = "";
-  el.style.fontSize = Math.floor(100 * avail / inner * SIZE) + "px";
+  el.style.fontSize = Math.floor(Math.min(100 * avail / inner * SIZE, maxH || 9999)) + "px";
 }
-const fitAll = () => { fit($("bigline")); fit(document.querySelector(".say")); };
+const fitAll = () => { fit($("bigline"), .88, innerHeight * .15); fit(document.querySelector(".say"), .96); };
 fitAll();
 document.fonts && document.fonts.ready.then(fitAll);
 addEventListener("resize", fitAll);
 
-/* Hero: a grid of tiles with curved lines. Tiles turn as your cursor passes,
-   so the paths reconnect into new patterns. Click to turn a whole patch. */
+/* Hero: stacked geometric waves. A soft beam of light drifts across them;
+   wherever it passes (or wherever your cursor is), the lines bend and split
+   into faint prism colours. Click to send a pulse through the waves. */
 const cv = $("lines"), ctx = cv.getContext("2d");
-let W = 0, H = 0, tiles = [], TS = 56, cols = 0, rows = 0, mx = -9999, my = -9999, lastTile = -1, last = performance.now();
+let W = 0, H = 0, mx = -9999, my = -9999, pulses = [], t0 = performance.now();
+const GAP = 16, STEP = 22;                      /* line spacing, corner spacing */
+const PRISM = ["rgba(255,70,140,.75)", "rgba(255,190,40,.75)", "rgba(40,170,255,.75)"];
 function size() {
   const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
   W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-  TS = W < 640 ? 44 : 56;
-  const c = Math.ceil(W / TS) + 1, rw = Math.ceil(H / TS) + 1;
-  if (c !== cols || rw !== rows) {
-    cols = c; rows = rw;
-    tiles = Array.from({ length: cols * rows }, () => { const q = Math.floor(Math.random() * 4) * Math.PI / 2; return { a: q, t: q }; });
-  }
 }
-function tileAt(x, y) { const i = Math.floor(x / TS), j = Math.floor(y / TS); return (i >= 0 && j >= 0 && i < cols && j < rows) ? j * cols + i : -1; }
 function draw(now) {
-  const dt = Math.min(50, now - last); last = now;
+  const t = reduce ? 0 : (now - t0) / 1000;
   ctx.clearRect(0, 0, W, H);
-  ctx.strokeStyle = "#121212"; ctx.lineWidth = 1.4;
-  if (!reduce && Math.random() < dt / 600) tiles[Math.floor(Math.random() * tiles.length)].t += Math.PI / 2;
-  const h = TS / 2;
-  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-    const tl = tiles[j * cols + i];
-    tl.a += (tl.t - tl.a) * (reduce ? 1 : Math.min(1, dt / 140));
-    const x = i * TS, y = j * TS;
-    const near = Math.max(0, 1 - Math.hypot(x + h - mx, y + h - my) / 220);
-    ctx.globalAlpha = .38 + near * .55;
-    ctx.save(); ctx.translate(x + h, y + h); ctx.rotate(tl.a);
-    ctx.beginPath(); ctx.arc(-h, -h, h, 0, Math.PI / 2); ctx.stroke();
-    ctx.beginPath(); ctx.arc(h, h, h, Math.PI, Math.PI * 1.5); ctx.stroke();
-    ctx.restore();
+  const hasCursor = mx > -999;
+  const lx = hasCursor ? mx : W * (.5 + .38 * Math.sin(t * .17)), ly = hasCursor ? my : H * (.45 + .2 * Math.sin(t * .23));
+  const R = Math.max(140, Math.min(W, H) * .32);
+  pulses = pulses.filter(p => t - p.t < 2.4);
+  const n = Math.ceil(H / GAP) + 2;
+  for (let j = -1; j < n; j++) {
+    const y0 = j * GAP;
+    const pts = [];
+    for (let x = -STEP; x <= W + STEP; x += STEP) {
+      let dy = 7 * Math.sin(x * .011 + t * .6 + j * .32) + 4 * Math.sin(x * .027 - t * .4 + j * .11);
+      const dx = x - lx, dyl = y0 - ly, d2 = dx * dx + dyl * dyl;
+      const inf = Math.exp(-d2 / (R * R));
+      dy += (dyl >= 0 ? 1 : -1) * inf * 22;    /* lines part around the light */
+      for (const p of pulses) {
+        const d = Math.hypot(x - p.x, y0 - p.y), front = (t - p.t) * 420;
+        dy += Math.exp(-((d - front) ** 2) / 900) * 14 * (1 - (t - p.t) / 2.4);
+      }
+      pts.push([x, y0 + dy, inf]);
+    }
+    /* prism split: three thin coloured copies that fan out where the light is strongest
+       and fade back into the ink line at the edges */
+    ctx.lineWidth = 1;
+    for (const [lo, hi, a] of [[.02, .12, .25], [.12, .35, .55], [.35, 2, .9]]) {
+      PRISM.forEach((col, k) => {
+        const off = (k - 1) * 5;
+        ctx.strokeStyle = col; ctx.globalAlpha = a; ctx.beginPath();
+        for (let i = 1; i < pts.length; i++) {
+          const [x1, y1, f1] = pts[i - 1], [x2, y2, f2] = pts[i], f = (f1 + f2) / 2;
+          if (f < lo || f >= hi) continue;
+          ctx.moveTo(x1, y1 + off * f1); ctx.lineTo(x2, y2 + off * f2);
+        }
+        ctx.stroke();
+      });
+    }
+    /* the ink line on top */
+    ctx.globalAlpha = 1; ctx.strokeStyle = "rgba(18,18,18,.42)"; ctx.lineWidth = 1.1;
+    ctx.beginPath();
+    pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    ctx.stroke();
   }
-  ctx.globalAlpha = 1;
   if (!reduce) requestAnimationFrame(draw);
 }
 const hero = document.querySelector(".hero");
 hero.addEventListener("pointermove", e => {
   const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top;
-  const k = tileAt(mx, my);
-  if (k >= 0 && k !== lastTile) { tiles[k].t += Math.PI / 2; lastTile = k; }
   if (reduce) draw(performance.now());
 });
-hero.addEventListener("pointerleave", () => { mx = my = -9999; lastTile = -1; });
+hero.addEventListener("pointerleave", () => { mx = my = -9999; if (reduce) draw(performance.now()); });
 hero.addEventListener("pointerdown", e => {
-  const r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
-  for (let dj = -2; dj <= 2; dj++) for (let di = -2; di <= 2; di++) { const k = tileAt(x + di * TS, y + dj * TS); if (k >= 0) tiles[k].t += Math.PI / 2; }
-  if (reduce) draw(performance.now());
+  const r = cv.getBoundingClientRect();
+  pulses.push({ x: e.clientX - r.left, y: e.clientY - r.top, t: (performance.now() - t0) / 1000 });
 });
 size(); addEventListener("resize", () => { size(); if (reduce) draw(performance.now()); });
 requestAnimationFrame(draw);
