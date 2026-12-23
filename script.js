@@ -103,60 +103,34 @@ fitAll();
 document.fonts && document.fonts.ready.then(fitAll);
 addEventListener("resize", fitAll);
 
-/* Hero: stacked geometric waves. A soft beam of light drifts across them;
-   wherever it passes (or wherever your cursor is), the lines bend and split
-   into faint prism colours. Click to send a pulse through the waves. */
+/* Hero: a field of short lines, like iron filings round a magnet.
+   They turn to follow your cursor and darken as it gets close.
+   Click to drop a second magnet that slowly fades. */
 const cv = $("lines"), ctx = cv.getContext("2d");
-let W = 0, H = 0, mx = -9999, my = -9999, pulses = [], t0 = performance.now();
-const GAP = 16, STEP = 22;                      /* line spacing, corner spacing */
-const PRISM = ["rgba(255,70,140,.75)", "rgba(255,190,40,.75)", "rgba(40,170,255,.75)"];
+let W = 0, H = 0, fil = [], poles = [], mx = -1, my = -1, T = 0, last = performance.now();
 function size() {
   const r = cv.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
   W = r.width; H = r.height; cv.width = W * dpr; cv.height = H * dpr;
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  fil = []; const g = W < 640 ? 20 : 24;
+  for (let y = g / 2; y < H; y += g) for (let x = g / 2; x < W; x += g) fil.push({ x, y, a: Math.random() * Math.PI });
 }
 function draw(now) {
-  const t = reduce ? 0 : (now - t0) / 1000;
+  const dt = Math.min(50, now - last); last = now; T += dt / 1000;
   ctx.clearRect(0, 0, W, H);
-  const hasCursor = mx > -999;
-  const lx = hasCursor ? mx : W * (.5 + .38 * Math.sin(t * .17)), ly = hasCursor ? my : H * (.45 + .2 * Math.sin(t * .23));
-  const R = Math.max(140, Math.min(W, H) * .32);
-  pulses = pulses.filter(p => t - p.t < 2.4);
-  const n = Math.ceil(H / GAP) + 2;
-  for (let j = -1; j < n; j++) {
-    const y0 = j * GAP;
-    const pts = [];
-    for (let x = -STEP; x <= W + STEP; x += STEP) {
-      let dy = 7 * Math.sin(x * .011 + t * .6 + j * .32) + 4 * Math.sin(x * .027 - t * .4 + j * .11);
-      const dx = x - lx, dyl = y0 - ly, d2 = dx * dx + dyl * dyl;
-      const inf = Math.exp(-d2 / (R * R));
-      dy += (dyl >= 0 ? 1 : -1) * inf * 22;    /* lines part around the light */
-      for (const p of pulses) {
-        const d = Math.hypot(x - p.x, y0 - p.y), front = (t - p.t) * 420;
-        dy += Math.exp(-((d - front) ** 2) / 900) * 14 * (1 - (t - p.t) / 2.4);
-      }
-      pts.push([x, y0 + dy, inf]);
-    }
-    /* prism split: three thin coloured copies that fan out where the light is strongest
-       and fade back into the ink line at the edges */
-    ctx.lineWidth = 1;
-    for (const [lo, hi, a] of [[.02, .12, .25], [.12, .35, .55], [.35, 2, .9]]) {
-      PRISM.forEach((col, k) => {
-        const off = (k - 1) * 5;
-        ctx.strokeStyle = col; ctx.globalAlpha = a; ctx.beginPath();
-        for (let i = 1; i < pts.length; i++) {
-          const [x1, y1, f1] = pts[i - 1], [x2, y2, f2] = pts[i], f = (f1 + f2) / 2;
-          if (f < lo || f >= hi) continue;
-          ctx.moveTo(x1, y1 + off * f1); ctx.lineTo(x2, y2 + off * f2);
-        }
-        ctx.stroke();
-      });
-    }
-    /* the ink line on top */
-    ctx.globalAlpha = 1; ctx.strokeStyle = "rgba(18,18,18,.42)"; ctx.lineWidth = 1.1;
-    ctx.beginPath();
-    pts.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
-    ctx.stroke();
+  const cx = mx >= 0 ? mx : W * (.5 + .3 * Math.sin(T * .2)), cy = mx >= 0 ? my : H * (.5 + .25 * Math.sin(T * .27));
+  poles = poles.filter(p => T - p.t < 6);
+  ctx.lineCap = "round";
+  for (const f of fil) {
+    let fx = 0, fy = 0, near = 0;
+    const add = (px, py, s) => { const dx = f.x - px, dy = f.y - py, d2 = dx * dx + dy * dy + 400; fx += s * -dy / d2; fy += s * dx / d2; near = Math.max(near, 1 - Math.sqrt(d2) / 320); };
+    add(cx, cy, 1);
+    poles.forEach(p => add(p.x, p.y, -(1 - (T - p.t) / 6)));
+    let d = Math.atan2(fy, fx) - f.a; d = Math.atan2(Math.sin(d), Math.cos(d));
+    f.a += d * (reduce ? 1 : Math.min(1, dt / 220));
+    const L = 5 + near * 5;
+    ctx.strokeStyle = `rgba(18,18,18,${.22 + near * .6})`; ctx.lineWidth = 1 + near * .6;
+    ctx.beginPath(); ctx.moveTo(f.x - Math.cos(f.a) * L, f.y - Math.sin(f.a) * L); ctx.lineTo(f.x + Math.cos(f.a) * L, f.y + Math.sin(f.a) * L); ctx.stroke();
   }
   if (!reduce) requestAnimationFrame(draw);
 }
@@ -165,10 +139,10 @@ hero.addEventListener("pointermove", e => {
   const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top;
   if (reduce) draw(performance.now());
 });
-hero.addEventListener("pointerleave", () => { mx = my = -9999; if (reduce) draw(performance.now()); });
+hero.addEventListener("pointerleave", () => { mx = my = -1; });
 hero.addEventListener("pointerdown", e => {
   const r = cv.getBoundingClientRect();
-  pulses.push({ x: e.clientX - r.left, y: e.clientY - r.top, t: (performance.now() - t0) / 1000 });
+  poles.push({ x: e.clientX - r.left, y: e.clientY - r.top, t: T });
 });
 size(); addEventListener("resize", () => { size(); if (reduce) draw(performance.now()); });
 requestAnimationFrame(draw);
