@@ -172,19 +172,6 @@ hero.addEventListener("pointerdown", e => {
 });
 size(); addEventListener("resize", () => { size(); if (reduce) draw(performance.now()); });
 requestAnimationFrame(draw);
-}
-const hero = document.querySelector(".hero");
-hero.addEventListener("pointermove", e => {
-  const r = cv.getBoundingClientRect(); mx = e.clientX - r.left; my = e.clientY - r.top;
-  if (reduce) draw(performance.now());
-});
-hero.addEventListener("pointerleave", () => { mx = my = -1; });
-hero.addEventListener("pointerdown", e => {
-  const r = cv.getBoundingClientRect();
-  poles.push({ x: e.clientX - r.left, y: e.clientY - r.top, t: T });
-});
-size(); addEventListener("resize", () => { size(); if (reduce) draw(performance.now()); });
-requestAnimationFrame(draw);
 
 /* Year */
 $("year").textContent = new Date().getFullYear();
