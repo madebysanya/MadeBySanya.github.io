@@ -4,17 +4,19 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Made by Sanya</title>
-<meta name="description" content="Sanya builds websites, automation tools, dashboards and design for small businesses. Based in Mumbai.">
+<meta name="description" content="Building websites, automation tools, dashboards, and design for small businesses">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Oswald:wght@400&family=Newsreader:opsz,wght@6..72,400;6..72,500&family=Geist:wght@400;500;600&display=swap">
-<link rel="stylesheet" href="styles.css?v=6">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500&display=swap">
+<link rel="stylesheet" href="styles.css?v=7">
 </head>
 <body>
 
+<div class="reveal" id="reveal" aria-hidden="true"><img id="rlogo" src="logo.png" alt=""></div>
+
 <header class="top">
   <div class="in gutter">
-    <a class="mark" href="#home">Made by Sanya</a>
+    <a class="mark" href="#home"><img id="hlogo" src="logo.png" alt="Made by Sanya"></a>
     <nav aria-label="Main">
       <a href="#work">Work</a>
       <a href="#services">Services</a>
@@ -28,12 +30,11 @@
   <div class="fold">
   <section class="hero" aria-label="Intro">
     <canvas id="lines" aria-hidden="true"></canvas>
-    <h2 class="bigline gutter" id="bigline">Creativity<span class="plus">+</span>Technology</h2>
   </section>
 
   <section class="intro gutter" aria-label="About">
-    <h1>If it’s digital, I can help.</h1>
-    <p>Hi, I’m Sanya. I build websites, automation tools, data, design, and the small details that make people click.</p>
+    <h1>If it’s digital, I can help</h1>
+    <p>Websites, automation tools, dashboards, design, and the small details that make people click</p>
     <div class="btns">
       <a class="btn solid" href="#work">See my work</a>
       <a class="btn" href="#contact">Get in touch</a>
@@ -41,7 +42,7 @@
   </section>
   </div>
 
-  <section id="work" aria-label="Selected work">
+  <section id="work" aria-label="Selected Work">
     <div class="filters gutter" id="filters" role="group" aria-label="Filter projects"></div>
     <div class="work-grid gutter" id="list"></div>
   </section>
@@ -66,7 +67,7 @@
       <div>
         <p>A site that needs building or fixing, a process you're tired of doing manually, or data you want to make sense of. Tell me about it.</p>
         <div class="mailrow"><span id="email"></span><button class="copy" id="copy" type="button">Copy</button></div>
-  
+        <p class="plink">Want to see costs first? <a href="#pricing" target="_blank">See pricing →</a></p>
       </div>
       <div>
         <form class="form" id="form">
@@ -154,6 +155,6 @@
   <footer class="gutter"><span>Made by Sanya</span><a href="#contact">Get in touch →</a></footer>
 </main>
 
-<script src="script.js?v=6"></script>
+<script src="script.js?v=7"></script>
 </body>
 </html>
