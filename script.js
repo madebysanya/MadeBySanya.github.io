@@ -25,9 +25,6 @@ const PROJECTS = [
     links: [["See how it works", "remind-me.pdf"]] },
   { title: "Weekly Order Automation", category: "Automation", kind: "Client work · Apps Script", image: "", video: "",
     blurb: "A Google Apps Script for a retail client that builds weekly orders across several stores and suppliers, replacing a manual spreadsheet routine.",
-    links: [] },
-  { title: "Portfolio Tracker", category: "Data", kind: "Personal tool · Google Sheets", image: "", video: "",
-    blurb: "My own investment tracker for global holdings, built step by step in Google Sheets so every number is visible and easy to understand.",
     links: [] }
 ];
 /* ===== End of edit area ===== */
@@ -47,9 +44,10 @@ function media(p, cls = "media") {
   }
   return `<div class="${cls} empty"><span>${esc(p.title)}</span></div>`;
 }
-/* The mosaic pattern, repeated every 6 projects: "t" = a tile, "w" = a wide tile, "_" = an empty cell.
-   Row 1: tile, tile, empty · Row 2: empty, tile, tile · Row 3: tile, wide tile */
-const PATTERN = ["t", "t", "_", "_", "t", "t", "t", "w"];
+/* The mosaic pattern: "b" = a big tile (2 columns x 2 rows), "t" = a tile, "_" = an empty cell.
+   Projects fill it in the order of PROJECTS, so your first project gets the big tile.
+   Rows 1-2: big tile + two tiles stacked on the right · Row 3: two tiles */
+const PATTERN = ["b", "t", "t", "t", "t", "_"];
 function renderList() {
   let html = "", k = 0, step = 0;
   while (k < PROJECTS.length) {
@@ -57,13 +55,12 @@ function renderList() {
     if (slot === "_") { html += `<div class="gap" aria-hidden="true"></div>`; continue; }
     const p = PROJECTS[k];
     html += `
-    <button type="button" class="tile${slot === "w" ? " wide" : ""}" data-i="${k}" style="--d:${k % 2}" aria-label="${esc(p.title)}">
+    <button type="button" class="tile${slot === "b" ? " big" : ""}" data-i="${k}" style="--d:${k % 2}" aria-label="${esc(p.title)}">
       ${media(p)}${p.image || p.video ? `<span class="cap">${esc(p.title)}</span>` : ""}
     </button>`;
     k++;
   }
   $("list").innerHTML = html;
-  $("work-count").textContent = String(PROJECTS.length).padStart(2, "0");
   watchVideos(); watchReveals();
 }
 
