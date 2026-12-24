@@ -223,7 +223,7 @@ $("year").textContent = new Date().getFullYear();
 $("email").textContent = CONTACT_EMAIL;
 $("copy").addEventListener("click", () => {
   const b = $("copy");
-  const done = () => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1500); };
+  const done = () => { b.textContent = "Copied"; setTimeout(() => b.textContent = "Copy", 1000); };
   const pick = () => window.getSelection().selectAllChildren($("email"));
   if (navigator.clipboard) navigator.clipboard.writeText(CONTACT_EMAIL).then(done).catch(pick); else pick();
 });
