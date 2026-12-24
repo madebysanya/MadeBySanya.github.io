@@ -1,31 +1,32 @@
 {
 /* ===== Edit here =====
-   PROJECTS: newest first. category: "Websites", "Automation", "Data" or "Apps".
-   image: a screenshot file in your repo, e.g. "claytime.png". Take them all at the same browser size (e.g. 1440x900).
-   video: a short screen recording, e.g. "claytime.mp4" (optional). It plays when someone hovers the tile,
-          and in the popup when they click it. The image shows the rest of the time.
-   bg:    the colour of the card behind the screenshot (optional).
+   PROJECTS: in the order you want them shown.
+   short: the one line shown under the name in the list.
+   image: a screenshot in your repo, e.g. "claytime.png". Take them all at the same browser size so the pictures match.
+   video: a short screen recording, e.g. "calmgames.mp4" (optional). It plays when someone hovers the picture,
+          and in the description page.
    links: [["Link text", "url"], ...]
 */
 const CONTACT_EMAIL = "websitesbyphoenix@gmail.com";
 const FORM_URL = "https://script.google.com/macros/s/AKfycbxAilEFkmKD-XmewAXBXoWUEQzhmugh5RpJ2DS3LnnhEJhu8VntLi6pG8iaudnDHaH3/exec";
 
 const PROJECTS = [
-  { title: "Calm Games", category: "Websites", kind: "Web app", image: "calm-games.png", video: "calmgames.mp4", bg: "#ecdfdb",
+  { title: "Calm Games", short: "Low stimulation games web app",
+    category: "Websites", kind: "Web app", image: "calm-games.png", video: "calmgames.mp4",
     blurb: "Gentle, ad-free, low-stimulation games for people recovering from brain injuries, dealing with anxiety, or just wanting a few calm moments.",
     links: [["Visit site", "https://calm-recovery-games.netlify.app/"]] },
-  { title: "Claytime", category: "Websites", kind: "Web app", image: "claytime.png", video: "", bg: "#d9d3cc",
+  { title: "Claytime", short: "Strava but for pottery. Share your time on the wheel or handbuilding on social media.",
+    category: "Websites", kind: "Web app", image: "claytime.png", video: "",
     blurb: "A Strava-style stat card for pottery sessions. Enter what you made and how long you worked, and get a card ready to share on Instagram.",
     links: [["claytime.art", "https://claytime.art"]] },
-  { title: "Font Pair Tester", category: "Apps", kind: "Web app · Design tool", image: "", video: "", bg: "#e3e0ef",
+  { title: "Font Pair Tester", short: "Try heading and body font pairings on your own words",
+    category: "Apps", kind: "Web app · Design tool", image: "fonts.jpg", video: "",
     blurb: "A free tool to try heading and body font pairings on your own words, then copy the code. 18 pairings, saved favourites and share links.",
     links: [["Try it", "font-tester.html"]] },
-  { title: "Remind Me", category: "Apps", kind: "Chrome extension", image: "remindme.png", video: "", bg: "#dfe7df",
+  { title: "Remind Me", short: "A Chrome extension where a little dog or cat delivers your reminders",
+    category: "Apps", kind: "Chrome extension", image: "remindme.png", video: "",
     blurb: "Reminders that are nicer to get. A small dog or cat walks onto your screen carrying your note at the time you set.",
-    links: [["See how it works", "remind-me.pdf"]] },
-  { title: "Weekly Order Automation", category: "Automation", kind: "Client work · Apps Script", image: "", video: "", bg: "#e7e3d9",
-    blurb: "A Google Apps Script for a retail client that builds weekly orders across several stores and suppliers, replacing a manual spreadsheet routine.",
-    links: [] }
+    links: [["See how it works", "remind-me.pdf"]] }
 ];
 /* ===== End of edit area ===== */
 
@@ -36,33 +37,24 @@ const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* Work: a grid of pictures. Click one and it opens on the same page. */
 function media(p, cls = "media", autoplay = false) {
-  const bg = p.bg ? ` style="--bg:${esc(p.bg)}"` : "";
-  if (!p.image && !p.video) return `<div class="${cls} empty"${bg}><span>${esc(p.title)}</span></div>`;
+  if (!p.image && !p.video) return `<div class="${cls} empty"><span>${esc(p.title)}</span></div>`;
   const img = p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" onerror="this.remove()">` : "";
-  const vid = p.video ? `<video muted loop playsinline preload="none"${autoplay ? ' class="playing" autoplay preload="auto"' : ""} aria-hidden="true"><source src="${esc(p.video)}" type="video/mp4"></video>` : "";
-  return `<div class="${cls}"${bg}><div class="shot">${img}${vid}</div></div>`;
+  const vid = p.video ? `<video muted loop playsinline preload="${autoplay ? "auto" : "none"}"${autoplay ? ' class="playing" autoplay' : ""} aria-hidden="true"><source src="${esc(p.video)}" type="video/mp4"></video>` : "";
+  return `<div class="${cls}">${img}${vid}</div>`;
 }
-/* The mosaic pattern: "b" = a big tile (2 columns x 2 rows), "t" = a tile, "_" = an empty cell.
-   Projects fill it in the order of PROJECTS, so your first project gets the big tile.
-   Rows 1-2: big tile + two tiles stacked on the right · Row 3: two tiles */
-const PATTERN = ["b", "t", "t", "t", "t", "_"];
 function renderList() {
-  let html = "", k = 0, step = 0;
-  while (k < PROJECTS.length) {
-    const slot = PATTERN[step++ % PATTERN.length];
-    if (slot === "_") { html += `<div class="gap" aria-hidden="true"></div>`; continue; }
-    const p = PROJECTS[k];
-    html += `
-    <button type="button" class="tile${slot === "b" ? " big" : ""}" data-i="${k}" style="--d:${k % 2}" aria-label="${esc(p.title)}">
-      ${media(p)}${p.image || p.video ? `<span class="cap">${esc(p.title)}</span>` : ""}
-    </button>`;
-    k++;
-  }
-  $("list").innerHTML = html;
+  $("list").innerHTML = PROJECTS.map((p, k) => `
+    <button type="button" class="tile" data-i="${k}" style="--d:${k % 2}" aria-label="${esc(p.title)}">${media(p)}</button>`).join("");
+  $("plist").innerHTML = PROJECTS.map((p, k) => `
+    <li><button type="button" data-i="${k}"><strong>${esc(p.title)}</strong><span>${esc(p.short || "")}</span></button></li>`).join("");
   watchVideos(); watchReveals();
 }
+const tileAt = k => document.querySelector(`.tile[data-i="${k}"]`);
+const nameAt = k => document.querySelector(`#plist button[data-i="${k}"]`);
+function focusTile(k) { $("list").classList.add("dimming"); tileAt(k).classList.add("focus"); }
+function clearFocus() { $("list").classList.remove("dimming"); document.querySelectorAll(".tile.focus, .tile.bump").forEach(t => t.classList.remove("focus", "bump")); }
 
-/* Videos play while the cursor is over the tile (or the tile is tapped on a phone) */
+/* Videos play while the cursor is over the picture */
 function watchVideos() {
   document.querySelectorAll(".tile").forEach(t => {
     const v = t.querySelector("video");
@@ -116,11 +108,24 @@ function openProject(tile) {
 }
 function closeProject() {
   if (detail.hidden) return;
-  const done = () => { detail.hidden = true; detail.classList.remove("open"); document.body.classList.remove("locked"); const v = detail.querySelector("video"); if (v) v.pause(); if (openTile) openTile.focus({ preventScroll: true }); };
+  const done = () => { clearFocus(); detail.hidden = true; detail.classList.remove("open"); document.body.classList.remove("locked"); const v = detail.querySelector("video"); if (v) v.pause(); if (openTile) openTile.focus({ preventScroll: true }); };
   if (reduce) return done();
   detail.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" }).onfinish = function () { done(); this.cancel(); };
 }
 $("list").addEventListener("click", e => { const t = e.target.closest(".tile"); if (t) openProject(t); });
+/* Hover a name: the other pictures grey out. Hover a picture: its name is underlined. */
+$("plist").addEventListener("pointerover", e => { if (e.pointerType !== "mouse") return; const b = e.target.closest("button"); if (b) { clearFocus(); focusTile(b.dataset.i); } });
+$("plist").addEventListener("pointerleave", clearFocus);
+$("list").addEventListener("pointerover", e => { if (e.pointerType !== "mouse") return; const t = e.target.closest(".tile"); document.querySelectorAll("#plist button.on").forEach(b => b.classList.remove("on")); if (t) nameAt(t.dataset.i).classList.add("on"); });
+$("list").addEventListener("pointerleave", () => document.querySelectorAll("#plist button.on").forEach(b => b.classList.remove("on")));
+/* Click a name: the others grey out, its picture gives a little bump, then opens */
+$("plist").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const t = tileAt(b.dataset.i);
+  if (reduce || matchMedia("(max-width: 900px)").matches) return openProject(t);
+  clearFocus(); focusTile(b.dataset.i); t.classList.add("bump");
+  setTimeout(() => openProject(t), 380);
+});
 $("d-close").addEventListener("click", closeProject);
 addEventListener("keydown", e => { if (e.key === "Escape") closeProject(); });
 
