@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Made by Sanya</title>
-<meta name="description" content="Building websites, automation tools, dashboards, and design for small businesses">
+<meta name="description" content="Sanya builds websites, automation tools, dashboards and design for small businesses. Based in Mumbai.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,300;6..72,400;6..72,500&display=swap">
-<link rel="stylesheet" href="styles.css?v=7">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300&display=swap">
+<link rel="stylesheet" href="styles.css?v=8">
 </head>
 <body>
 
@@ -33,8 +33,8 @@
   </section>
 
   <section class="intro gutter" aria-label="About">
-    <h1>If it’s digital, I can help</h1>
-    <p>Websites, automation tools, dashboards, design, and the small details that make people click</p>
+    <h1>If it’s digital, I can help.</h1>
+    <p>Hi, I’m Sanya. I build websites, automation tools, data, design, and the small details that make people click.</p>
     <div class="btns">
       <a class="btn solid" href="#work">See my work</a>
       <a class="btn" href="#contact">Get in touch</a>
@@ -42,27 +42,23 @@
   </section>
   </div>
 
-  <section id="work" aria-label="Selected Work">
+  <section id="work" aria-label="Selected work">
     <div class="filters gutter" id="filters" role="group" aria-label="Filter projects"></div>
-    <div class="work-grid gutter" id="list"></div>
+    <div class="tiles gutter" id="list"></div>
   </section>
 
   <section id="services" aria-labelledby="svc-h">
-    <div class="shead gutter"><h2 id="svc-h">What I do</h2><span>Six things, done properly</span></div>
-    <div class="services gutter">
-      <div class="cell"><h3>Websites</h3><p>Simple full sites, one-page portfolios, or landing pages.</p></div>
-      <div class="cell"><h3>Website audits</h3><p>A clear review of what's happening on your website with actionable next steps.</p></div>
-      <div class="cell hatch" aria-hidden="true"></div>
-      <div class="cell"><h3>Automation tools</h3><p>Scripts and workflows that replace manual, repetitive tasks.</p></div>
-      <div class="cell solidcell" aria-hidden="true"></div>
-      <div class="cell"><h3>Data analysis</h3><p>Dashboards and analyses that answer real business questions.</p></div>
-      <div class="cell"><h3>Digital revamps</h3><p>Taking an outdated site, tool, or process and rebuilding it to be cleaner and easier to use.</p></div>
-      <div class="cell"><h3>Design</h3><p>Social posts, decks, ebooks, flyers, and brand graphics, ready to use.</p></div>
+    <div class="shead gutter"><h2 id="svc-h">What I do</h2><span>Four things, done properly</span></div>
+    <div class="do gutter">
+      <div class="do-row"><h3><span>Web</span></h3><i class="do-line"></i><p>Websites, landing pages, audits and optimization.</p></div>
+      <div class="do-row"><h3><span>Automation</span></h3><i class="do-line"></i><p>Workflow automation, tools and process improvements.</p></div>
+      <div class="do-row"><h3><span>Data</span></h3><i class="do-line"></i><p>Data analysis, reporting and dashboards.</p></div>
+      <div class="do-row"><h3><span>Design</span></h3><i class="do-line"></i><p>Digital design, graphics and miscellaneous creative projects.</p></div>
     </div>
   </section>
 
   <section id="contact" class="contact" aria-labelledby="contact-h">
-    <h2 class="say gutter" id="contact-h">Say hello</h2>
+    <h2 class="say gutter" id="contact-h"><span>Say hello</span></h2>
     <div class="cgrid gutter">
       <div>
         <p>A site that needs building or fixing, a process you're tired of doing manually, or data you want to make sense of. Tell me about it.</p>
@@ -155,6 +151,16 @@
   <footer class="gutter"><span>Made by Sanya</span><a href="#contact">Get in touch →</a></footer>
 </main>
 
-<script src="script.js?v=7"></script>
+<div class="detail" id="detail" hidden role="dialog" aria-modal="true" aria-labelledby="d-title">
+  <div class="d-media" id="d-media"></div>
+  <div class="d-info">
+    <button class="d-close" id="d-close" type="button" aria-label="Close">Close ✕</button>
+    <h2 id="d-title"></h2>
+    <dl id="d-rows"></dl>
+    <div class="d-links" id="d-links"></div>
+  </div>
+</div>
+
+<script src="script.js?v=8"></script>
 </body>
 </html>
