@@ -98,7 +98,7 @@ function fit(el, SIZE, maxH) {
   el.style.width = "";
   el.style.fontSize = Math.floor(Math.min(100 * avail / inner * SIZE, maxH || 9999)) + "px";
 }
-const fitAll = () => { fit($("bigline"), .88, innerHeight * .15); fit(document.querySelector(".say"), .96); };
+const fitAll = () => { fit(document.querySelector(".say"), .96); };
 fitAll();
 document.fonts && document.fonts.ready.then(fitAll);
 addEventListener("resize", fitAll);
@@ -210,4 +210,25 @@ function route() {
 }
 addEventListener("hashchange", route);
 route();
+
+/* Opening reveal: the logo shows on its own for a moment, then glides into the top bar.
+   Plays once per visit, and is skipped for people who turn off animations
+   or who land straight on a section like #pricing. */
+(() => {
+  const rv = $("reveal"), rl = $("rlogo"), hl = $("hlogo");
+  let seen = false;
+  try { seen = sessionStorage.getItem("revealSeen") === "1"; sessionStorage.setItem("revealSeen", "1"); } catch (e) {}
+  if (seen || reduce || location.hash || !rl.animate) { rv.classList.add("done"); return; }
+  document.body.classList.add("revealing");
+  hl.style.opacity = 0;
+  rl.animate([{ opacity: 0, transform: "scale(.96)" }, { opacity: 1, transform: "none" }], { duration: 700, easing: "ease-out", fill: "forwards" });
+  setTimeout(() => {
+    const a = rl.getBoundingClientRect(), b = hl.getBoundingClientRect();
+    const s = b.height / a.height, dx = (b.left + b.width / 2) - (a.left + a.width / 2), dy = (b.top + b.height / 2) - (a.top + a.height / 2);
+    rl.animate([{ transform: "none" }, { transform: `translate(${dx}px, ${dy}px) scale(${s})` }], { duration: 900, easing: "cubic-bezier(.7,0,.2,1)", fill: "forwards" });
+    rv.animate([{ backgroundColor: "rgba(246,244,250,1)" }, { backgroundColor: "rgba(246,244,250,0)" }], { duration: 700, delay: 250, fill: "forwards" });
+    setTimeout(() => document.body.classList.remove("revealing"), 350);
+    setTimeout(() => { hl.style.opacity = 1; rv.classList.add("done"); }, 900);
+  }, 1500);
+})();
 }
