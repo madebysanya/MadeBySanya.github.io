@@ -1,29 +1,29 @@
 {
 /* ===== Edit here =====
    PROJECTS: newest first. category: "Websites", "Automation", "Data" or "Apps".
-   image: a screenshot file in your repo, e.g. "claytime.png" (optional)
-   video: a short screen recording in your repo, e.g. "claytime.mp4" (optional).
-          It plays silently on a loop when the project scrolls into view.
-          If you add both, the image shows while the video loads.
+   image: a screenshot file in your repo, e.g. "claytime.png". Take them all at the same browser size (e.g. 1440x900).
+   video: a short screen recording, e.g. "claytime.mp4" (optional). It plays when someone hovers the tile,
+          and in the popup when they click it. The image shows the rest of the time.
+   bg:    the colour of the card behind the screenshot (optional).
    links: [["Link text", "url"], ...]
 */
 const CONTACT_EMAIL = "websitesbyphoenix@gmail.com";
 const FORM_URL = "https://script.google.com/macros/s/AKfycbxAilEFkmKD-XmewAXBXoWUEQzhmugh5RpJ2DS3LnnhEJhu8VntLi6pG8iaudnDHaH3/exec";
 
 const PROJECTS = [
-  { title: "Calm Games", category: "Websites", kind: "Web app", image: "calm-games.png", video: "calmgames.mp4",
+  { title: "Calm Games", category: "Websites", kind: "Web app", image: "calm-games.png", video: "calmgames.mp4", bg: "#ecdfdb",
     blurb: "Gentle, ad-free, low-stimulation games for people recovering from brain injuries, dealing with anxiety, or just wanting a few calm moments.",
     links: [["Visit site", "https://calm-recovery-games.netlify.app/"]] },
-  { title: "Claytime", category: "Websites", kind: "Web app", image: "claytime.png", video: "",
+  { title: "Claytime", category: "Websites", kind: "Web app", image: "claytime.png", video: "", bg: "#d9d3cc",
     blurb: "A Strava-style stat card for pottery sessions. Enter what you made and how long you worked, and get a card ready to share on Instagram.",
     links: [["claytime.art", "https://claytime.art"]] },
-  { title: "Font Pair Tester", category: "Apps", kind: "Web app · Design tool", image: "", video: "",
+  { title: "Font Pair Tester", category: "Apps", kind: "Web app · Design tool", image: "", video: "", bg: "#e3e0ef",
     blurb: "A free tool to try heading and body font pairings on your own words, then copy the code. 18 pairings, saved favourites and share links.",
     links: [["Try it", "font-tester.html"]] },
-  { title: "Remind Me", category: "Apps", kind: "Chrome extension", image: "remindme.png", video: "",
+  { title: "Remind Me", category: "Apps", kind: "Chrome extension", image: "remindme.png", video: "", bg: "#dfe7df",
     blurb: "Reminders that are nicer to get. A small dog or cat walks onto your screen carrying your note at the time you set.",
     links: [["See how it works", "remind-me.pdf"]] },
-  { title: "Weekly Order Automation", category: "Automation", kind: "Client work · Apps Script", image: "", video: "",
+  { title: "Weekly Order Automation", category: "Automation", kind: "Client work · Apps Script", image: "", video: "", bg: "#e7e3d9",
     blurb: "A Google Apps Script for a retail client that builds weekly orders across several stores and suppliers, replacing a manual spreadsheet routine.",
     links: [] }
 ];
@@ -35,14 +35,12 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* Work: a grid of pictures. Click one and it opens on the same page. */
-function media(p, cls = "media") {
-  if (p.video) {
-    return `<div class="${cls}"><video muted loop playsinline autoplay preload="metadata"${p.image ? ` poster="${esc(p.image)}"` : ""} aria-hidden="true"><source src="${esc(p.video)}" type="video/mp4"></video></div>`;
-  }
-  if (p.image) {
-    return `<div class="${cls}"><img src="${esc(p.image)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('empty'); this.remove()"></div>`;
-  }
-  return `<div class="${cls} empty"><span>${esc(p.title)}</span></div>`;
+function media(p, cls = "media", autoplay = false) {
+  const bg = p.bg ? ` style="--bg:${esc(p.bg)}"` : "";
+  if (!p.image && !p.video) return `<div class="${cls} empty"${bg}><span>${esc(p.title)}</span></div>`;
+  const img = p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" onerror="this.remove()">` : "";
+  const vid = p.video ? `<video muted loop playsinline preload="none"${autoplay ? ' class="playing" autoplay preload="auto"' : ""} aria-hidden="true"><source src="${esc(p.video)}" type="video/mp4"></video>` : "";
+  return `<div class="${cls}"${bg}><div class="shot">${img}${vid}</div></div>`;
 }
 /* The mosaic pattern: "b" = a big tile (2 columns x 2 rows), "t" = a tile, "_" = an empty cell.
    Projects fill it in the order of PROJECTS, so your first project gets the big tile.
@@ -64,17 +62,13 @@ function renderList() {
   watchVideos(); watchReveals();
 }
 
-/* Videos play only while they are on screen */
-const videoWatcher = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
-  entries.forEach(en => {
-    const v = en.target;
-    if (en.isIntersecting && !reduce) v.play().catch(() => {}); else v.pause();
-  });
-}, { threshold: .25 }) : null;
+/* Videos play while the cursor is over the tile (or the tile is tapped on a phone) */
 function watchVideos() {
-  document.querySelectorAll(".media video").forEach(v => {
-    if (videoWatcher) videoWatcher.observe(v);
-    v.addEventListener("error", () => v.parentNode.classList.add("empty"), { once: true });
+  document.querySelectorAll(".tile").forEach(t => {
+    const v = t.querySelector("video");
+    if (!v || reduce) return;
+    t.addEventListener("pointerenter", () => { v.preload = "auto"; v.play().then(() => v.classList.add("playing")).catch(() => {}); });
+    t.addEventListener("pointerleave", () => { v.pause(); v.classList.remove("playing"); });
   });
 }
 
@@ -95,7 +89,7 @@ let openTile = null;
 function openProject(tile) {
   const p = PROJECTS[+tile.dataset.i];
   openTile = tile;
-  $("d-media").outerHTML = media(p, "d-media").replace('loading="lazy" ', "").replace("<div class=\"d-media", '<div id="d-media" class="d-media');
+  $("d-media").outerHTML = media(p, "d-media", !reduce).replace('loading="lazy" ', "").replace("<div class=\"d-media", '<div id="d-media" class="d-media');
   $("d-title").textContent = p.title;
   const rows = [["Info", p.blurb], ["Type", p.kind], ["Category", LABEL[p.category] || p.category]];
   $("d-rows").innerHTML = rows.map(([k, v], i) => `<div class="reveal-row" style="--d:${i + 1}"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
