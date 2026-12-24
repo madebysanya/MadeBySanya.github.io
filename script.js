@@ -30,6 +30,12 @@ const PROJECTS = [
 ];
 /* ===== End of edit area ===== */
 
+/* Safety net: if anything in this file ever breaks, still show all the content and hide the logo screen */
+addEventListener("error", () => {
+  document.documentElement.classList.remove("anim");
+  const r = document.getElementById("reveal"); if (r) r.classList.add("done");
+});
+
 const LABEL = { All: "All", Websites: "Websites", Automation: "Automation", Data: "Data", Apps: "Apps & extensions" };
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
