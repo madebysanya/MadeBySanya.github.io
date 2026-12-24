@@ -11,7 +11,7 @@ const CONTACT_EMAIL = "websitesbyphoenix@gmail.com";
 const FORM_URL = "https://script.google.com/macros/s/AKfycbxAilEFkmKD-XmewAXBXoWUEQzhmugh5RpJ2DS3LnnhEJhu8VntLi6pG8iaudnDHaH3/exec";
 
 const PROJECTS = [
-  { title: "Calm Games", category: "Websites", kind: "Web app", image: "calm-games.png", video: "",
+  { title: "Calm Games", category: "Websites", kind: "Web app", image: "calm-games.png", video: "calmgames.mp4",
     blurb: "Gentle, ad-free, low-stimulation games for people recovering from brain injuries, dealing with anxiety, or just wanting a few calm moments.",
     links: [["Visit site", "https://calm-recovery-games.netlify.app/"]] },
   { title: "Claytime", category: "Websites", kind: "Web app", image: "claytime.png", video: "",
