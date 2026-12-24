@@ -43,25 +43,24 @@ function media(p, cls = "media", autoplay = false) {
   return `<div class="${cls}">${img}${vid}</div>`;
 }
 function renderList() {
-  $("list").innerHTML = PROJECTS.map((p, k) => `
-    <button type="button" class="tile" data-i="${k}" style="--d:${k % 2}" aria-label="${esc(p.title)}">${media(p)}</button>`).join("");
+  $("view").innerHTML = PROJECTS.map((p, k) => media(p).replace('<div class="media', `<div data-i="${k}" class="media`)).join("");
   $("plist").innerHTML = PROJECTS.map((p, k) => `
-    <li><button type="button" data-i="${k}"><strong>${esc(p.title)}</strong><span>${esc(p.short || "")}</span></button></li>`).join("");
-  watchVideos(); watchReveals();
+    <li><button type="button" data-i="${k}"><span class="thumb">${media(p)}</span><strong>${esc(p.title)}</strong><span>${esc(p.short || "")}</span></button></li>`).join("");
+  show(0);
+  watchReveals();
 }
-const tileAt = k => document.querySelector(`.tile[data-i="${k}"]`);
-const nameAt = k => document.querySelector(`#plist button[data-i="${k}"]`);
-function focusTile(k) { $("list").classList.add("dimming"); tileAt(k).classList.add("focus"); }
-function clearFocus() { $("list").classList.remove("dimming"); document.querySelectorAll(".tile.focus, .tile.bump").forEach(t => t.classList.remove("focus", "bump")); }
-
-/* Videos play while the cursor is over the picture */
-function watchVideos() {
-  document.querySelectorAll(".tile").forEach(t => {
-    const v = t.querySelector("video");
-    if (!v || reduce) return;
-    t.addEventListener("pointerenter", () => { v.preload = "auto"; v.play().then(() => v.classList.add("playing")).catch(() => {}); });
-    t.addEventListener("pointerleave", () => { v.pause(); v.classList.remove("playing"); });
+/* Show one project in the big picture: its name darkens, its picture fades in, its video plays */
+let current = 0;
+function show(k) {
+  current = +k;
+  document.querySelectorAll("#plist button").forEach(b => b.classList.toggle("on", +b.dataset.i === current));
+  document.querySelectorAll("#view .media").forEach(m => {
+    const on = +m.dataset.i === current, v = m.querySelector("video");
+    m.classList.toggle("on", on);
+    if (v && !reduce) { if (on) v.play().then(() => v.classList.add("playing")).catch(() => {}); else { v.pause(); v.classList.remove("playing"); } }
   });
+  $("view").setAttribute("aria-label", "Open " + PROJECTS[current].title);
+  $("pcap").textContent = PROJECTS[current].title + " · " + PROJECTS[current].kind;
 }
 
 /* Things slide or wipe into view the first time they scroll onto the screen */
@@ -71,16 +70,16 @@ const revealWatcher = canAnimate ? new IntersectionObserver(entries => {
   entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); revealWatcher.unobserve(en.target); } });
 }, { threshold: .15 }) : null;
 function watchReveals() {
-  if (revealWatcher) document.querySelectorAll(".tile:not(.in), .do-row:not(.in), .say:not(.in)").forEach(el => revealWatcher.observe(el));
+  if (revealWatcher) document.querySelectorAll(".preview:not(.in), .do-row:not(.in), .say:not(.in)").forEach(el => revealWatcher.observe(el));
 }
 renderList();
 
-/* Project detail: the picture grows from its tile into the left half; the words come in on the right */
+/* Project detail: the picture grows from where it was into the left half; the words come in on the right */
 const detail = $("detail");
 let openTile = null;
-function openProject(tile) {
-  const p = PROJECTS[+tile.dataset.i];
-  openTile = tile;
+function openProject(k, from) {
+  const p = PROJECTS[k], tile = from;
+  openTile = from;
   $("d-media").outerHTML = media(p, "d-media", !reduce).replace('loading="lazy" ', "").replace("<div class=\"d-media", '<div id="d-media" class="d-media');
   $("d-title").textContent = p.title;
   const rows = [["Info", p.blurb], ["Type", p.kind], ["Category", LABEL[p.category] || p.category]];
@@ -95,7 +94,7 @@ function openProject(tile) {
     if (reduce) return;
     const from = tile.getBoundingClientRect(), to = dm.getBoundingClientRect();
     const fly = document.createElement("div"); fly.className = "fly";
-    fly.innerHTML = tile.querySelector(".media").outerHTML;
+    fly.innerHTML = (tile.querySelector(".media.on") || tile.querySelector(".media")).outerHTML.replace(" on\"", "\"");
     document.body.appendChild(fly);
     dm.style.visibility = "hidden";
     fly.animate([
@@ -108,24 +107,19 @@ function openProject(tile) {
 }
 function closeProject() {
   if (detail.hidden) return;
-  const done = () => { clearFocus(); detail.hidden = true; detail.classList.remove("open"); document.body.classList.remove("locked"); const v = detail.querySelector("video"); if (v) v.pause(); if (openTile) openTile.focus({ preventScroll: true }); };
+  const done = () => { detail.hidden = true; detail.classList.remove("open"); document.body.classList.remove("locked"); const v = detail.querySelector("video"); if (v) v.pause(); if (openTile) openTile.focus({ preventScroll: true }); };
   if (reduce) return done();
   detail.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" }).onfinish = function () { done(); this.cancel(); };
 }
-$("list").addEventListener("click", e => { const t = e.target.closest(".tile"); if (t) openProject(t); });
-/* Hover a name: the other pictures grey out. Hover a picture: its name is underlined. */
-$("plist").addEventListener("pointerover", e => { if (e.pointerType !== "mouse") return; const b = e.target.closest("button"); if (b) { clearFocus(); focusTile(b.dataset.i); } });
-$("plist").addEventListener("pointerleave", clearFocus);
-$("list").addEventListener("pointerover", e => { if (e.pointerType !== "mouse") return; const t = e.target.closest(".tile"); document.querySelectorAll("#plist button.on").forEach(b => b.classList.remove("on")); if (t) nameAt(t.dataset.i).classList.add("on"); });
-$("list").addEventListener("pointerleave", () => document.querySelectorAll("#plist button.on").forEach(b => b.classList.remove("on")));
-/* Click a name: the others grey out, its picture gives a little bump, then opens */
+/* Hover a name to preview it; click a name or the picture to open the description */
+$("plist").addEventListener("pointerover", e => { const b = e.target.closest("button"); if (b && e.pointerType === "mouse") show(b.dataset.i); });
 $("plist").addEventListener("click", e => {
   const b = e.target.closest("button"); if (!b) return;
-  const t = tileAt(b.dataset.i);
-  if (reduce || matchMedia("(max-width: 900px)").matches) return openProject(t);
-  clearFocus(); focusTile(b.dataset.i); t.classList.add("bump");
-  setTimeout(() => openProject(t), 380);
+  const k = +b.dataset.i, small = matchMedia("(max-width: 900px)").matches;
+  if (small) return openProject(k, b.querySelector(".thumb"));
+  show(k); openProject(k, $("view"));
 });
+$("view").addEventListener("click", () => openProject(current, $("view")));
 $("d-close").addEventListener("click", closeProject);
 addEventListener("keydown", e => { if (e.key === "Escape") closeProject(); });
 
