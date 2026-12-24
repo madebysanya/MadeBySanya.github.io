@@ -243,9 +243,9 @@ $("form").addEventListener("submit", async e => {
 
 /* Pricing opens at #pricing (its own tab); everything else is the main page */
 function route() {
-  const onPricing = location.hash === "#pricing";
+  const pricing = $("pricing"), onPricing = !!pricing && location.hash === "#pricing";
   $("home").hidden = onPricing;
-  $("pricing").hidden = !onPricing;
+  if (pricing) pricing.hidden = !onPricing;
   if (!onPricing) { size(); fitAll(); }
   if (onPricing || location.hash === "#home" || !location.hash) { scrollTo(0, 0); return; }
   const target = document.querySelector(location.hash);
