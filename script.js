@@ -36,10 +36,8 @@ const LABEL = { All: "All", Websites: "Websites", Automation: "Automation", Data
 const $ = id => document.getElementById(id);
 const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let active = "All";
 
 /* Work: a grid of pictures. Click one and it opens on the same page. */
-const SPANS = [2, 1, 1, 1, 1, 2];   /* 2 = a wide tile. The pattern repeats every 6 projects. */
 function media(p, cls = "media") {
   if (p.video) {
     return `<div class="${cls}"><video muted loop playsinline autoplay preload="metadata"${p.image ? ` poster="${esc(p.image)}"` : ""} aria-hidden="true"><source src="${esc(p.video)}" type="video/mp4"></video></div>`;
@@ -49,24 +47,13 @@ function media(p, cls = "media") {
   }
   return `<div class="${cls} empty"><span>${esc(p.title)}</span></div>`;
 }
-function renderFilters() {
-  const cats = ["All", ...new Set(PROJECTS.map(p => p.category))];
-  $("filters").innerHTML = cats.map(c =>
-    `<button type="button" data-c="${esc(c)}" aria-pressed="${c === active}">${esc(LABEL[c] || c)}</button>`).join("");
-}
 function renderList() {
-  const list = active === "All" ? PROJECTS : PROJECTS.filter(p => p.category === active);
-  $("list").innerHTML = list.map((p, k) => `
-    <button type="button" class="tile${SPANS[k % SPANS.length] === 2 ? " wide" : ""}" data-i="${PROJECTS.indexOf(p)}" style="--d:${k % 3}" aria-label="${esc(p.title)}">
+  $("list").innerHTML = PROJECTS.map((p, k) => `
+    <button type="button" class="tile" data-i="${k}" style="--d:${k % 2}" aria-label="${esc(p.title)}">
       ${media(p)}${p.image || p.video ? `<span class="cap">${esc(p.title)}</span>` : ""}
     </button>`).join("");
   watchVideos(); watchReveals();
 }
-$("filters").addEventListener("click", e => {
-  const b = e.target.closest("button");
-  if (!b) return;
-  active = b.dataset.c; renderFilters(); renderList();
-});
 
 /* Videos play only while they are on screen */
 const videoWatcher = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
@@ -91,7 +78,7 @@ const revealWatcher = canAnimate ? new IntersectionObserver(entries => {
 function watchReveals() {
   if (revealWatcher) document.querySelectorAll(".tile:not(.in), .do-row:not(.in), .say:not(.in)").forEach(el => revealWatcher.observe(el));
 }
-renderFilters(); renderList();
+renderList();
 
 /* Project detail: the picture grows from its tile into the left half; the words come in on the right */
 const detail = $("detail");
