@@ -39,7 +39,8 @@ a { color: inherit; }
 .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
 /* Opening reveal: the logo shows on its own, then glides into the top bar */
-.reveal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: var(--paper); }
+.reveal { position: fixed; inset: 0; z-index: 50; display: grid; place-items: center; background: var(--paper); animation: revealOff 0s 4s forwards; }
+@keyframes revealOff { to { visibility: hidden; } }
 .reveal img { width: min(62vw, 460px); display: block; }
 .reveal.done { display: none; }
 .revealing .intro > * { opacity: 0; transform: translateY(14px); }
