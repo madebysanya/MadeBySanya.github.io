@@ -93,11 +93,12 @@ a { color: inherit; }
 .view .media { opacity: 0; transform: scale(1.03); transition: opacity .5s ease, transform .9s cubic-bezier(.2,.7,.2,1); }
 .view .media.on { opacity: 1; transform: none; }
 .pcap { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; font-size: .9rem; color: var(--muted); }
-.media { position: absolute; inset: 0; overflow: hidden; background: #ebe7ef; }
-.media img, .media video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: top; display: block; }
-.media video { opacity: 0; transition: opacity .3s; }
-.media video.playing { opacity: 1; }
-.media.empty { display: grid; place-items: center; }
+/* Each picture: the screenshot framed like a small browser window on a soft coloured card */
+.media { position: absolute; inset: 0; overflow: hidden; background: var(--bg, #ebe7ef); display: grid; place-items: center; container-type: size; }
+.shot { --ar: 1.6; width: min(82cqw, (78cqh - 14px) * var(--ar)); display: flex; flex-direction: column; border-radius: 6px; overflow: hidden; background: #fff; box-shadow: 0 1px 2px rgba(18,18,18,.08), 0 14px 34px -10px rgba(18,18,18,.28); }
+.shot::before { content: ""; flex: none; height: 14px; border-bottom: 1px solid rgba(18,18,18,.06); background: radial-gradient(circle at 10px 7px, #d4d0d8 2.5px, transparent 3px), radial-gradient(circle at 20px 7px, #d4d0d8 2.5px, transparent 3px), radial-gradient(circle at 30px 7px, #d4d0d8 2.5px, transparent 3px), #f3f1f5; }
+.pic { position: relative; aspect-ratio: var(--ar); background: #fff; }
+.pic img, .pic video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
 .media.empty span { font: 300 clamp(1.2rem, 2vw, 1.8rem)/1.15 var(--serif); text-align: center; padding: 0 12px; }
 /* the picture wipes up into view the first time you scroll to it */
 .anim .preview .view { clip-path: inset(100% 0 0 0); transition: clip-path 1s cubic-bezier(.7,0,.2,1); }
@@ -111,8 +112,8 @@ a { color: inherit; }
 
 /* Project detail: opens on the same page, picture left, words right */
 .detail { position: fixed; inset: 0; z-index: 40; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); background: var(--paper); }
-.d-media { position: relative; border-right: 1px solid var(--rule); overflow: hidden; background: #fcfbff; display: grid; place-items: center; }
-.d-media img, .d-media video { position: absolute; inset: 5%; width: 90%; height: 90%; object-fit: contain; }
+.d-media { position: relative; border-right: 1px solid var(--rule); overflow: hidden; background: var(--bg, #ebe7ef); display: grid; place-items: center; container-type: size; }
+.d-media .shot { width: min(86cqw, (82cqh - 14px) * var(--ar)); }
 .d-media.empty span { font: 300 clamp(1.6rem, 3vw, 2.6rem)/1.15 var(--serif); }
 .d-info { position: relative; overflow-y: auto; padding: clamp(60px, 9vh, 110px) clamp(24px, 4vw, 60px) 40px; }
 .d-info h2 { font: 300 clamp(2.6rem, 5.5vw, 5rem)/1 var(--serif); margin: 0 0 clamp(24px, 5vh, 56px); }
