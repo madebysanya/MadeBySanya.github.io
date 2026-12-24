@@ -38,15 +38,16 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 let active = "All";
 
-/* Work: filters and cards */
-function media(p) {
+/* Work: a grid of pictures. Click one and it opens on the same page. */
+const SPANS = [2, 1, 1, 1, 1, 2];   /* 2 = a wide tile. The pattern repeats every 6 projects. */
+function media(p, cls = "media") {
   if (p.video) {
-    return `<div class="media"><video muted loop playsinline preload="none"${p.image ? ` poster="${esc(p.image)}"` : ""} aria-label="${esc(p.title)} preview"><source src="${esc(p.video)}" type="video/mp4"></video></div>`;
+    return `<div class="${cls}"><video muted loop playsinline autoplay preload="metadata"${p.image ? ` poster="${esc(p.image)}"` : ""} aria-hidden="true"><source src="${esc(p.video)}" type="video/mp4"></video></div>`;
   }
   if (p.image) {
-    return `<div class="media"><img src="${esc(p.image)}" alt="${esc(p.title)}" loading="lazy" onerror="this.parentNode.classList.add('empty'); this.remove()"></div>`;
+    return `<div class="${cls}"><img src="${esc(p.image)}" alt="" loading="lazy" onerror="this.parentNode.classList.add('empty'); this.remove()"></div>`;
   }
-  return `<div class="media empty" aria-hidden="true"></div>`;
+  return `<div class="${cls} empty"><span>${esc(p.title)}</span></div>`;
 }
 function renderFilters() {
   const cats = ["All", ...new Set(PROJECTS.map(p => p.category))];
@@ -55,15 +56,11 @@ function renderFilters() {
 }
 function renderList() {
   const list = active === "All" ? PROJECTS : PROJECTS.filter(p => p.category === active);
-  $("list").innerHTML = list.map(p => `
-    <article class="card">
-      ${media(p)}
-      <h3>${esc(p.title)}</h3>
-      <span class="kind">${esc(p.kind)}</span>
-      <p>${esc(p.blurb)}</p>
-      <div class="links">${p.links.map(l => `<a href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])} ↗</a>`).join("")}</div>
-    </article>`).join("");
-  watchVideos();
+  $("list").innerHTML = list.map((p, k) => `
+    <button type="button" class="tile${SPANS[k % SPANS.length] === 2 ? " wide" : ""}" data-i="${PROJECTS.indexOf(p)}" style="--d:${k % 3}" aria-label="${esc(p.title)}">
+      ${media(p)}${p.image || p.video ? `<span class="cap">${esc(p.title)}</span>` : ""}
+    </button>`).join("");
+  watchVideos(); watchReveals();
 }
 $("filters").addEventListener("click", e => {
   const b = e.target.closest("button");
@@ -75,17 +72,67 @@ $("filters").addEventListener("click", e => {
 const videoWatcher = "IntersectionObserver" in window ? new IntersectionObserver(entries => {
   entries.forEach(en => {
     const v = en.target;
-    if (en.isIntersecting && !reduce) { v.preload = "auto"; v.play().catch(() => {}); }
-    else v.pause();
+    if (en.isIntersecting && !reduce) v.play().catch(() => {}); else v.pause();
   });
-}, { threshold: .35 }) : null;
+}, { threshold: .25 }) : null;
 function watchVideos() {
   document.querySelectorAll(".media video").forEach(v => {
     if (videoWatcher) videoWatcher.observe(v);
     v.addEventListener("error", () => v.parentNode.classList.add("empty"), { once: true });
   });
 }
+
+/* Things slide or wipe into view the first time they scroll onto the screen */
+const canAnimate = !reduce && "IntersectionObserver" in window;
+if (canAnimate) document.documentElement.classList.add("anim");
+const revealWatcher = canAnimate ? new IntersectionObserver(entries => {
+  entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); revealWatcher.unobserve(en.target); } });
+}, { threshold: .15 }) : null;
+function watchReveals() {
+  if (revealWatcher) document.querySelectorAll(".tile:not(.in), .do-row:not(.in), .say:not(.in)").forEach(el => revealWatcher.observe(el));
+}
 renderFilters(); renderList();
+
+/* Project detail: the picture grows from its tile into the left half; the words come in on the right */
+const detail = $("detail");
+let openTile = null;
+function openProject(tile) {
+  const p = PROJECTS[+tile.dataset.i];
+  openTile = tile;
+  $("d-media").outerHTML = media(p, "d-media").replace('loading="lazy" ', "").replace("<div class=\"d-media", '<div id="d-media" class="d-media');
+  $("d-title").textContent = p.title;
+  const rows = [["Info", p.blurb], ["Type", p.kind], ["Category", LABEL[p.category] || p.category]];
+  $("d-rows").innerHTML = rows.map(([k, v], i) => `<div class="reveal-row" style="--d:${i + 1}"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
+  $("d-links").innerHTML = p.links.map(l => `<a class="btn" href="${esc(l[1])}" target="_blank" rel="noopener">${esc(l[0])} ↗</a>`).join("");
+  $("d-title").className = "reveal-row"; $("d-title").style.setProperty("--d", 0);
+  $("d-links").className = "d-links reveal-row"; $("d-links").style.setProperty("--d", rows.length + 1);
+  detail.hidden = false; document.body.classList.add("locked");
+  const dm = $("d-media"), v = dm.querySelector("video"); if (v && !reduce) v.play().catch(() => {});
+  requestAnimationFrame(() => {
+    detail.classList.add("open");
+    if (reduce) return;
+    const from = tile.getBoundingClientRect(), to = dm.getBoundingClientRect();
+    const fly = document.createElement("div"); fly.className = "fly";
+    fly.innerHTML = tile.querySelector(".media").outerHTML;
+    document.body.appendChild(fly);
+    dm.style.visibility = "hidden";
+    fly.animate([
+      { left: from.left + "px", top: from.top + "px", width: from.width + "px", height: from.height + "px" },
+      { left: to.left + "px", top: to.top + "px", width: to.width + "px", height: to.height + "px" }
+    ], { duration: 650, easing: "cubic-bezier(.7,0,.2,1)", fill: "forwards" }).onfinish = () => { dm.style.visibility = ""; fly.remove(); };
+    detail.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300 });
+  });
+  $("d-close").focus({ preventScroll: true });
+}
+function closeProject() {
+  if (detail.hidden) return;
+  const done = () => { detail.hidden = true; detail.classList.remove("open"); document.body.classList.remove("locked"); const v = detail.querySelector("video"); if (v) v.pause(); if (openTile) openTile.focus({ preventScroll: true }); };
+  if (reduce) return done();
+  detail.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" }).onfinish = function () { done(); this.cancel(); };
+}
+$("list").addEventListener("click", e => { const t = e.target.closest(".tile"); if (t) openProject(t); });
+$("d-close").addEventListener("click", closeProject);
+addEventListener("keydown", e => { if (e.key === "Escape") closeProject(); });
 
 /* Big lines: fit to the width. The number is how much of the width they fill (1 = all of it). */
 function fit(el, SIZE, maxH) {
