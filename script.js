@@ -47,11 +47,23 @@ function media(p, cls = "media") {
   }
   return `<div class="${cls} empty"><span>${esc(p.title)}</span></div>`;
 }
+/* The mosaic pattern, repeated every 6 projects: "t" = a tile, "w" = a wide tile, "_" = an empty cell.
+   Row 1: tile, tile, empty · Row 2: empty, tile, tile · Row 3: tile, wide tile */
+const PATTERN = ["t", "t", "_", "_", "t", "t", "t", "w"];
 function renderList() {
-  $("list").innerHTML = PROJECTS.map((p, k) => `
-    <button type="button" class="tile" data-i="${k}" style="--d:${k % 2}" aria-label="${esc(p.title)}">
+  let html = "", k = 0, step = 0;
+  while (k < PROJECTS.length) {
+    const slot = PATTERN[step++ % PATTERN.length];
+    if (slot === "_") { html += `<div class="gap" aria-hidden="true"></div>`; continue; }
+    const p = PROJECTS[k];
+    html += `
+    <button type="button" class="tile${slot === "w" ? " wide" : ""}" data-i="${k}" style="--d:${k % 2}" aria-label="${esc(p.title)}">
       ${media(p)}${p.image || p.video ? `<span class="cap">${esc(p.title)}</span>` : ""}
-    </button>`).join("");
+    </button>`;
+    k++;
+  }
+  $("list").innerHTML = html;
+  $("work-count").textContent = String(PROJECTS.length).padStart(2, "0");
   watchVideos(); watchReveals();
 }
 
@@ -246,13 +258,10 @@ addEventListener("hashchange", route);
 route();
 
 /* Opening reveal: the logo shows on its own for a moment, then glides into the top bar.
-   Plays once per visit, and is skipped for people who turn off animations
-   or who land straight on a section like #pricing. */
+   Plays every time the page loads. Skipped on the pricing page and for people who turn off animations. */
 (() => {
   const rv = $("reveal"), rl = $("rlogo"), hl = $("hlogo");
-  let seen = false;
-  try { seen = sessionStorage.getItem("revealSeen") === "1"; sessionStorage.setItem("revealSeen", "1"); } catch (e) {}
-  if (seen || reduce || location.hash || !rl.animate) { rv.classList.add("done"); return; }
+  if (reduce || location.hash === "#pricing" || !rl.animate) { rv.classList.add("done"); return; }
   document.body.classList.add("revealing");
   hl.style.opacity = 0;
   rl.animate([{ opacity: 0, transform: "scale(.96)" }, { opacity: 1, transform: "none" }], { duration: 700, easing: "ease-out", fill: "forwards" });
