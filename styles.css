@@ -34,6 +34,7 @@ a { color: inherit; }
 @keyframes blink { 50% { opacity: .25; } }
 
 /* Hero */
+.fold { min-height: calc(100svh - 45px); display: flex; flex-direction: column; }
 .hero { position: relative; height: clamp(160px, 30svh, 320px); display: flex; flex-direction: column; justify-content: flex-end; border-bottom: 1px solid var(--rule); overflow: hidden; }
 .hero canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 
@@ -47,7 +48,7 @@ a { color: inherit; }
 .intro > :nth-child(3) { transition-delay: .16s; }
 
 /* Intro */
-.intro { padding-block: clamp(24px, 3.5vw, 44px); display: grid; justify-items: center; text-align: center; gap: 14px; border-bottom: 1px solid var(--rule); }
+.intro { padding-block: clamp(24px, 3.5vw, 44px); display: grid; justify-items: center; text-align: center; gap: 14px; border-bottom: 1px solid var(--rule); flex: 1; align-content: center;}
 .intro h1 { font: 400 clamp(1.7rem, 3.4vw, 2.6rem)/1.08 var(--serif); margin: 0; text-wrap: balance; }
 .intro p { font: 400 1.1rem/1.5 var(--serif); margin: 0; white-space: nowrap; }
 .btns { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin-top: 4px; }
