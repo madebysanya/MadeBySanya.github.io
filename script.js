@@ -3,8 +3,8 @@
    PROJECTS: in the order you want them shown.
    short: the one line shown under the name in the list.
    image: a screenshot in your repo, e.g. "claytime.png". Take them all at the same browser size so the pictures match.
-   video: a short screen recording, e.g. "calmgames.mp4" (optional). It plays when someone hovers the picture,
-          and in the description page.
+   video: a short screen recording, e.g. "calmgames.mp4" (optional). It only plays on the description page.
+   bg:    the soft colour of the card behind the screenshot (optional).
    links: [["Link text", "url"], ...]
 */
 const CONTACT_EMAIL = "websitesbyphoenix@gmail.com";
@@ -12,19 +12,19 @@ const FORM_URL = "https://script.google.com/macros/s/AKfycbxAilEFkmKD-XmewAXBXoW
 
 const PROJECTS = [
   { title: "Calm Games", short: "Low stimulation games web app",
-    category: "Websites", kind: "Web app", image: "calm-games.png", video: "calmgames.mp4",
+    category: "Websites", kind: "Web app", image: "calm-games.png", video: "calmgames.mp4", bg: "#ecdfdb",
     blurb: "Gentle, ad-free, low-stimulation games for people recovering from brain injuries, dealing with anxiety, or just wanting a few calm moments.",
     links: [["Visit site", "https://calm-recovery-games.netlify.app/"]] },
   { title: "Claytime", short: "Strava but for pottery. Share your time on the wheel or handbuilding on social media.",
-    category: "Websites", kind: "Web app", image: "claytime.png", video: "",
+    category: "Websites", kind: "Web app", image: "claytime.png", video: "", bg: "#ddd7d0",
     blurb: "A Strava-style stat card for pottery sessions. Enter what you made and how long you worked, and get a card ready to share on Instagram.",
     links: [["claytime.art", "https://claytime.art"]] },
   { title: "Font Pair Tester", short: "Try heading and body font pairings on your own words",
-    category: "Apps", kind: "Web app · Design tool", image: "fonts.jpg", video: "",
+    category: "Apps", kind: "Web app · Design tool", image: "fonts.jpg", video: "", bg: "#e3e0ef",
     blurb: "A free tool to try heading and body font pairings on your own words, then copy the code. 18 pairings, saved favourites and share links.",
     links: [["Try it", "font-tester.html"]] },
   { title: "Remind Me", short: "A Chrome extension where a little dog or cat delivers your reminders",
-    category: "Apps", kind: "Chrome extension", image: "remindme.png", video: "",
+    category: "Apps", kind: "Chrome extension", image: "remindme.png", video: "", bg: "#dfe7df",
     blurb: "Reminders that are nicer to get. A small dog or cat walks onto your screen carrying your note at the time you set.",
     links: [["See how it works", "remind-me.pdf"]] }
 ];
@@ -42,11 +42,18 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;"
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 /* Work: a grid of pictures. Click one and it opens on the same page. */
-function media(p, cls = "media", autoplay = false) {
-  if (!p.image && !p.video) return `<div class="${cls} empty"><span>${esc(p.title)}</span></div>`;
-  const img = p.image ? `<img src="${esc(p.image)}" alt="" loading="lazy" onerror="this.remove()">` : "";
-  const vid = p.video ? `<video muted loop playsinline preload="${autoplay ? "auto" : "none"}"${autoplay ? ' class="playing" autoplay' : ""} aria-hidden="true"><source src="${esc(p.video)}" type="video/mp4"></video>` : "";
-  return `<div class="${cls}">${img}${vid}</div>`;
+/* A project's picture: its screenshot framed like a small browser window on a soft coloured card.
+   The window takes the exact shape of the screenshot, so nothing is cut off.
+   The video (if any) is only used on the description page. */
+function media(p, cls = "media", withVideo = false) {
+  const bg = p.bg ? ` style="--bg:${esc(p.bg)}"` : "";
+  const useVideo = withVideo && p.video && !reduce;
+  if (!p.image && !useVideo) return `<div class="${cls} empty"${bg}><span>${esc(p.title)}</span></div>`;
+  const shape = (w, h) => `this.closest('.shot').style.setProperty('--ar', ${w} / ${h})`;
+  const inner = useVideo
+    ? `<video muted loop playsinline autoplay preload="auto"${p.image ? ` poster="${esc(p.image)}"` : ""} onloadedmetadata="${shape("this.videoWidth", "this.videoHeight")}" aria-hidden="true"><source src="${esc(p.video)}" type="video/mp4"></video>`
+    : `<img src="${esc(p.image)}" alt="" onload="${shape("this.naturalWidth", "this.naturalHeight")}" onerror="this.remove()">`;
+  return `<div class="${cls}"${bg}><div class="shot"><div class="pic">${inner}</div></div></div>`;
 }
 function renderList() {
   $("view").innerHTML = PROJECTS.map((p, k) => media(p).replace('<div class="media', `<div data-i="${k}" class="media`)).join("");
@@ -55,16 +62,12 @@ function renderList() {
   show(0);
   watchReveals();
 }
-/* Show one project in the big picture: its name darkens, its picture fades in, its video plays */
+/* Show one project in the big picture: its name darkens and its picture fades in */
 let current = 0;
 function show(k) {
   current = +k;
   document.querySelectorAll("#plist button").forEach(b => b.classList.toggle("on", +b.dataset.i === current));
-  document.querySelectorAll("#view .media").forEach(m => {
-    const on = +m.dataset.i === current, v = m.querySelector("video");
-    m.classList.toggle("on", on);
-    if (v && !reduce) { if (on) v.play().then(() => v.classList.add("playing")).catch(() => {}); else { v.pause(); v.classList.remove("playing"); } }
-  });
+  document.querySelectorAll("#view .media").forEach(m => m.classList.toggle("on", +m.dataset.i === current));
   $("view").setAttribute("aria-label", "Open " + PROJECTS[current].title);
   $("pcap").textContent = PROJECTS[current].title + " · " + PROJECTS[current].kind;
 }
@@ -86,7 +89,7 @@ let openTile = null;
 function openProject(k, from) {
   const p = PROJECTS[k], tile = from;
   openTile = from;
-  $("d-media").outerHTML = media(p, "d-media", !reduce).replace('loading="lazy" ', "").replace("<div class=\"d-media", '<div id="d-media" class="d-media');
+  $("d-media").outerHTML = media(p, "d-media", true).replace("<div class=\"d-media", '<div id="d-media" class="d-media');
   $("d-title").textContent = p.title;
   const rows = [["Info", p.blurb], ["Type", p.kind], ["Category", LABEL[p.category] || p.category]];
   $("d-rows").innerHTML = rows.map(([k, v], i) => `<div class="reveal-row" style="--d:${i + 1}"><dt>${esc(k)}</dt><dd>${esc(v)}</dd></div>`).join("");
