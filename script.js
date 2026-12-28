@@ -7,7 +7,7 @@
    bg:    the soft colour of the card behind the screenshot (optional).
    links: [["Link text", "url"], ...]
 */
-const CONTACT_EMAIL = "websitesbyphoenix@gmail.com";
+const CONTACT_EMAIL = "websitesbysanya@gmail.com";
 const FORM_URL = "https://script.google.com/macros/s/AKfycbxAilEFkmKD-XmewAXBXoWUEQzhmugh5RpJ2DS3LnnhEJhu8VntLi6pG8iaudnDHaH3/exec";
 
 const PROJECTS = [
