@@ -77,22 +77,21 @@ a { color: inherit; }
   .do-row:hover .do-line { transform: scaleX(1); }
 }
 
-/* Work: a clickable list of projects on the left, their pictures on the right */
-.work { display: grid; grid-template-columns: minmax(260px, .42fr) minmax(0, 1fr); gap: clamp(28px, 5vw, 80px); align-items: start; padding-top: 48px; padding-bottom: 56px; border-bottom: 1px solid var(--rule); }
-.work-intro { position: sticky; top: 69px; align-self: start; }
-.work-intro h2 { font: 300 clamp(2rem, 3.2vw, 3rem)/1.05 var(--serif); margin: 0 0 20px; }
-.plist { list-style: none; margin: 0; padding: 0; border-bottom: 1px solid var(--grid); }
-.plist button { display: grid; gap: 2px; width: 100%; text-align: left; padding: 14px 0; background: none; border: 0; border-top: 1px solid var(--grid); cursor: pointer; font: inherit; color: inherit; }
-.plist strong { font: 400 1.15rem/1.25 var(--serif); color: var(--muted); transition: color .25s; }
-.plist button > span:not(.thumb) { font: 400 .9rem/1.4 var(--serif); color: var(--muted); opacity: .8; }
-.plist button.on strong { color: var(--ink); }
-.plist button.on strong::after { content: " →"; }
-.plist .thumb { display: none; }
-/* One large picture on the right; it fades to whichever project name you hover */
-.view { position: relative; display: block; width: 100%; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; padding: 0; border: 0; background: #ebe7ef; cursor: pointer; }
-.view .media { opacity: 0; transform: scale(1.03); transition: opacity .5s ease, transform .9s cubic-bezier(.2,.7,.2,1); }
-.view .media.on { opacity: 1; transform: none; }
-.pcap { display: flex; justify-content: space-between; gap: 16px; margin-top: 12px; font-size: .9rem; color: var(--muted); }
+/* Work: a simple grid of project covers, like a Behance profile. Click one to open it. */
+.work { padding-top: 48px; padding-bottom: 56px; border-bottom: 1px solid var(--rule); }
+.work h2 { font: 300 clamp(2rem, 3.2vw, 3rem)/1.05 var(--serif); margin: 0 0 24px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 28px 18px; }
+.item { display: block; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; font: inherit; color: inherit; }
+.cover { position: relative; display: block; aspect-ratio: 4 / 3; border-radius: 6px; overflow: hidden; background: var(--bg, #ebe7ef); }
+.cover::after { content: ""; position: absolute; inset: 0; border-radius: inherit; box-shadow: inset 0 0 0 1px rgba(0,0,0,.07); pointer-events: none; }
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; transition: transform .6s cubic-bezier(.2,.7,.2,1); }
+.cover.empty { display: grid; place-items: center; font: 300 1.3rem/1.2 var(--serif); }
+.item strong { display: block; margin-top: 10px; font: 400 1.05rem/1.3 var(--serif); }
+.item span { display: block; font-size: .88rem; color: var(--muted); }
+@media (hover: hover) {
+  .item:hover .cover img { transform: scale(1.04); }
+  .item:hover strong { text-decoration: underline; text-underline-offset: 3px; }
+}
 /* Each picture: the screenshot framed like a small browser window on a soft coloured card */
 .media { position: absolute; inset: 0; overflow: hidden; background: var(--bg, #ebe7ef); display: grid; place-items: center; container-type: size; }
 .shot { --ar: 1.6; width: min(82cqw, (78cqh - 14px) * var(--ar)); display: flex; flex-direction: column; border-radius: 6px; overflow: hidden; background: #fff; box-shadow: 0 1px 2px rgba(18,18,18,.08), 0 14px 34px -10px rgba(18,18,18,.28); }
@@ -100,9 +99,6 @@ a { color: inherit; }
 .pic { position: relative; aspect-ratio: var(--ar); background: #fff; }
 .pic img, .pic video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; display: block; }
 .media.empty span { font: 300 clamp(1.2rem, 2vw, 1.8rem)/1.15 var(--serif); text-align: center; padding: 0 12px; }
-/* the picture wipes up into view the first time you scroll to it */
-.anim .preview .view { clip-path: inset(100% 0 0 0); transition: clip-path 1s cubic-bezier(.7,0,.2,1); }
-.anim .preview.in .view { clip-path: inset(0 0 0 0); }
 .anim .do-row h3 span, .anim .say span { transform: translateY(105%); }
 .anim .do-row.in h3 span, .anim .say.in span { transform: none; }
 .anim .say span { display: inline-block; transition: transform .9s cubic-bezier(.2,.7,.2,1); }
@@ -128,7 +124,7 @@ a { color: inherit; }
 .detail.open .reveal-row { opacity: 1; transform: none; transition: opacity .5s ease, transform .5s ease; transition-delay: calc(.25s + var(--d, 0) * 70ms); }
 .fly { position: fixed; z-index: 45; overflow: hidden; pointer-events: none; }
 .fly { border-radius: 8px; }
-.fly .media { position: absolute; inset: 0; }
+.fly img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
 body.locked { overflow: hidden; }
 
 /* Contact */
@@ -193,12 +189,6 @@ footer a { text-underline-offset: 3px; }
 @media (max-width: 1000px) {
 }
 @media (max-width: 900px) {
-  .work { grid-template-columns: minmax(0, 1fr); }
-    .work-intro { position: static; }
-  .preview { display: none; }
-  .plist .thumb { display: block; position: relative; aspect-ratio: 16 / 10; border-radius: 8px; overflow: hidden; margin-bottom: 10px; }
-  .plist strong { color: var(--ink); }
-  .plist button.on strong::after { content: none; }
   .services { grid-template-columns: minmax(0, 1fr); gap: 16px; }
   .intro p { white-space: normal; max-width: 46ch; }
   .detail { grid-template-columns: minmax(0, 1fr); grid-template-rows: 42svh minmax(0, 1fr); }
@@ -227,5 +217,5 @@ footer a { text-underline-offset: 3px; }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   .avail .dot { animation: none; }
-  .view .media { transition: none; }
+  .cover img { transition: none; }
 }
