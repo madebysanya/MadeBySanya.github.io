@@ -1,0 +1,165 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Time Wasted Calculator · Made by Sanya</title>
+<meta name="description" content="How much time and money does one repetitive task cost you in a year? Find out in ten seconds.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300&display=swap">
+<style>
+:root { --paper:#f6f4fa; --card:#fcfbff; --ink:#121212; --muted:#5b5a63; --grid:rgba(18,18,18,.1); --rule:rgba(18,18,18,.85); --serif:"Newsreader",Georgia,serif; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 var(--serif); }
+a { color:inherit; }
+:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+.top { border-bottom:1px solid var(--rule); padding:12px 20px; display:flex; justify-content:space-between; gap:16px; font-size:.92rem; }
+.top a { text-decoration:none; } .top a:hover { text-decoration:underline; text-underline-offset:3px; }
+.wrap { max-width:1080px; margin:0 auto; padding:clamp(28px,5vw,56px) 20px 64px; }
+.head { margin-bottom:clamp(24px,4vw,40px); max-width:44rem; }
+.head h1 { font:300 clamp(2.2rem,5vw,3.6rem)/1.02 var(--serif); margin:0 0 10px; }
+.head p { margin:0; color:var(--muted); font-size:1.08rem; }
+.label { display:block; font-size:.78rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
+input[type=text], input[type=number], select { font:400 1.05rem var(--serif); color:var(--ink); background:transparent; border:0; border-bottom:1px solid var(--rule); border-radius:0; padding:8px 0; width:100%; }
+input:focus, select:focus { outline:none; border-bottom:2px solid var(--ink); }
+.btn { display:inline-block; padding:11px 20px; border:1px solid var(--ink); background:var(--paper); color:var(--ink); text-decoration:none; font:500 .95rem var(--serif); cursor:pointer; }
+.btn.solid { background:var(--ink); color:var(--paper); }
+.btn:hover { background:var(--ink); color:var(--paper); }
+.btn.solid:hover { background:var(--paper); color:var(--ink); }
+.chips { display:flex; flex-wrap:wrap; gap:8px; }
+.chip { font:400 .9rem var(--serif); padding:6px 12px; border:1px solid var(--grid); border-radius:999px; background:var(--card); cursor:pointer; color:var(--ink); }
+.chip:hover, .chip[aria-pressed="true"] { border-color:var(--ink); }
+.chip[aria-pressed="true"] { background:var(--ink); color:var(--paper); }
+footer { border-top:1px solid var(--rule); padding:16px 20px 28px; font-size:.88rem; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; color:var(--muted); }
+@media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
+
+.calc { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1.15fr); gap:clamp(24px,5vw,64px); align-items:start; }
+.inputs { display:grid; gap:22px; }
+.row2 { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:18px; }
+.money { display:grid; grid-template-columns:auto minmax(0,1fr); gap:10px; align-items:end; }
+.money select { width:auto; }
+.out { background:var(--card); border-radius:10px; padding:clamp(22px,3.5vw,40px); }
+.big { font:300 clamp(3.4rem,9vw,6rem)/.95 var(--serif); margin:0; font-variant-numeric:tabular-nums; }
+.big small { font-size:.32em; color:var(--muted); margin-left:6px; }
+.sub { margin:10px 0 0; font-size:1.15rem; }
+.sub i { font-style:italic; }
+.stats { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin:26px 0 22px; border-top:1px solid var(--grid); }
+.stats div { padding:14px 0; border-bottom:1px solid var(--grid); }
+.stats div:nth-child(odd) { padding-right:12px; }
+.stats b { display:block; font:400 1.6rem/1.1 var(--serif); font-variant-numeric:tabular-nums; }
+.stats span { font-size:.85rem; color:var(--muted); }
+.days-label { font-size:.85rem; color:var(--muted); margin:0 0 8px; }
+.days { display:grid; grid-template-columns:repeat(25,1fr); gap:3px; }
+.days i { aspect-ratio:1; border-radius:2px; background:rgba(18,18,18,.08); transition:background .4s; }
+.days i.lost { background:var(--ink); }
+.pitch { margin-top:24px; padding-top:20px; border-top:1px solid var(--grid); display:flex; flex-wrap:wrap; gap:12px 18px; align-items:center; justify-content:space-between; }
+.pitch p { margin:0; font-size:1.05rem; max-width:30ch; }
+@media (max-width:820px) { .calc { grid-template-columns:minmax(0,1fr); } }
+@media (max-width:480px) { .row2 { grid-template-columns:minmax(0,1fr); } .days { grid-template-columns:repeat(20,1fr); } }
+</style>
+</head>
+<body>
+<header class="top"><a href="index.html">← Made by Sanya</a><a href="index.html#contact">Get in touch</a></header>
+
+<main class="wrap">
+  <div class="head">
+    <h1>Time Wasted Calculator</h1>
+    <p>That small task you repeat every day adds up. See what it really costs you in a year.</p>
+  </div>
+
+  <div class="calc">
+    <div class="inputs">
+      <div>
+        <span class="label">Try one</span>
+        <div class="chips" id="presets"></div>
+      </div>
+      <label><span class="label">The task</span><input type="text" id="task" value="Copying data between spreadsheets"></label>
+      <div class="row2">
+        <label><span class="label">Minutes each time</span><input type="number" id="mins" min="1" max="600" value="20" inputmode="numeric"></label>
+        <label><span class="label">How often</span>
+          <select id="freq">
+            <option value="250">Every working day</option>
+            <option value="52" selected>Once a week</option>
+            <option value="104">Twice a week</option>
+            <option value="12">Once a month</option>
+          </select>
+        </label>
+      </div>
+      <div class="row2">
+        <label><span class="label">People doing it</span><input type="number" id="people" min="1" max="500" value="1" inputmode="numeric"></label>
+        <div>
+          <span class="label">Cost of an hour (optional)</span>
+          <div class="money">
+            <select id="cur" aria-label="Currency"><option value="₹">₹</option><option value="$">$</option></select>
+            <input type="number" id="rate" min="0" placeholder="e.g. 500" inputmode="numeric" aria-label="Cost of an hour">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <section class="out" aria-live="polite">
+      <p class="big"><span id="hours">0</span><small>hours a year</small></p>
+      <p class="sub" id="line"></p>
+      <div class="stats">
+        <div><b id="days">0</b><span>working days</span></div>
+        <div><b id="weeks">0</b><span>working weeks</span></div>
+        <div><b id="cost">–</b><span>cost per year</span></div>
+        <div><b id="five">0</b><span>hours over 5 years</span></div>
+      </div>
+      <p class="days-label">A working year is about 250 days. Each dark square is a day lost to this task.</p>
+      <div class="days" id="grid" aria-hidden="true"></div>
+      <div class="pitch">
+        <p>Most tasks like this can be automated in a few days.</p>
+        <a class="btn solid" href="index.html#contact">I can automate this →</a>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer><span>Made by Sanya</span><span>Nothing you type here leaves your browser.</span></footer>
+
+<script>
+{
+const PRESETS = [
+  ["Copying data between spreadsheets", 20, 52],
+  ["Sending the same email", 10, 250],
+  ["Making a weekly report", 90, 52],
+  ["Updating stock or orders", 30, 250],
+  ["Chasing payments", 15, 104]
+];
+const $ = id => document.getElementById(id);
+const esc = s => s.replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const fmt = n => n.toLocaleString("en-IN", { maximumFractionDigits: n < 10 ? 1 : 0 });
+
+$("presets").innerHTML = PRESETS.map((p, i) => `<button type="button" class="chip" data-i="${i}">${p[0]}</button>`).join("");
+$("grid").innerHTML = "<i></i>".repeat(250);
+const squares = [...$("grid").children];
+
+function calc() {
+  const mins = Math.max(0, +$("mins").value || 0), times = +$("freq").value, people = Math.max(1, +$("people").value || 1);
+  const hours = mins * times * people / 60, days = hours / 8, rate = +$("rate").value || 0, cur = $("cur").value;
+  $("hours").textContent = fmt(hours);
+  $("days").textContent = fmt(days);
+  $("weeks").textContent = fmt(days / 5);
+  $("five").textContent = fmt(hours * 5);
+  $("cost").textContent = rate ? cur + fmt(hours * rate) : "–";
+  const task = ($("task").value.trim() || "this task").toLowerCase();
+  $("line").innerHTML = days >= 1
+    ? `That’s <i>${fmt(days)} full working days</i> a year on ${esc(task)}.`
+    : `That’s about ${fmt(hours)} hours a year on ${esc(task)}.`;
+  const lost = Math.min(250, Math.round(days));
+  squares.forEach((s, i) => s.classList.toggle("lost", i < lost));
+  document.querySelectorAll("#presets .chip").forEach(c => c.setAttribute("aria-pressed", PRESETS[c.dataset.i][0] === $("task").value));
+}
+$("presets").addEventListener("click", e => {
+  const c = e.target.closest(".chip"); if (!c) return;
+  const [t, m, f] = PRESETS[c.dataset.i];
+  $("task").value = t; $("mins").value = m; $("freq").value = f; calc();
+});
+["task", "mins", "freq", "people", "rate", "cur"].forEach(id => $(id).addEventListener("input", calc));
+calc();
+}
+</script>
+</body>
+</html>
