@@ -72,11 +72,11 @@ footer { border-top:1px solid var(--rule); padding:16px 20px 28px; font-size:.88
 
 <main class="wrap">
   <div class="head">
-    <h1>What would my website cost?</h1>
+    <h1>What would building my website cost me?</h1>
     <p>Pick what you need and see the price straight away. Fixed prices, so there are no surprises later.</p>
   </div>
 
-  <div class="cur" role="group" aria-label="Currency"><button type="button" data-c="INR" aria-pressed="true">₹ INR</button><button type="button" data-c="USD" aria-pressed="false">$ USD</button></div>
+  <div class="cur" role="group" aria-label="Currency"><button type="button" data-c="USD" aria-pressed="true">$ USD</button><button type="button" data-c="EUR" aria-pressed="false">€ EUR</button><button type="button" data-c="GBP" aria-pressed="false">£ GBP</button><button type="button" data-c="INR" aria-pressed="false">₹ INR</button></div>
 
   <div class="q">
     <form id="form" onsubmit="return false">
@@ -115,22 +115,23 @@ footer { border-top:1px solid var(--rule); padding:16px 20px 28px; font-size:.88
 /* ===== Edit your prices here ===== */
 const EMAIL = "websitesbysanya@gmail.com";
 const PLANS = [
-  { id: "landing", name: "Landing page", note: "One page that gets people to book, buy or sign up. Live in 7 days.", INR: 12000, USD: 200 },
-  { id: "starter", name: "Starter site", note: "Up to 5 pages for a small business. Live in 7–10 days.", INR: 24000, USD: 1000 },
-  { id: "custom", name: "Custom project", note: "Online store, web app, automation or dashboard. Final price after a free call.", INR: 40000, USD: 2000, from: true }
+  { id: "landing", name: "Landing page", note: "One page that gets people to book, buy or sign up. Live in 7 days.", INR: 12000, USD: 200, EUR: 190, GBP: 160 },
+  { id: "starter", name: "Starter site", note: "Up to 5 pages for a small business. Live in 7–10 days.", INR: 24000, USD: 1000, EUR: 950, GBP: 800 },
+  { id: "custom", name: "Custom project", note: "Online store, web app, automation or dashboard. Final price after a free call.", INR: 40000, USD: 2000, EUR: 1900, GBP: 1600, from: true }
 ];
 const EXTRAS = [
-  { id: "pages", name: "Extra pages", note: "Beyond what your plan includes", INR: 2000, USD: 100, qty: true },
-  { id: "rounds", name: "Extra feedback rounds", note: "On top of the 4 included", INR: 1500, USD: 50, qty: true },
-  { id: "audit", name: "Website audit with written report", note: "A clear review of your current site, with next steps", INR: 3000, USD: 150 },
-  { id: "care", name: "Monthly care", note: "Small edits and updates every month", INR: 1500, USD: 60, monthly: true }
+  { id: "pages", name: "Extra pages", note: "Beyond what your plan includes", INR: 2000, USD: 100, EUR: 95, GBP: 80, qty: true },
+  { id: "rounds", name: "Extra feedback rounds", note: "On top of the 4 included", INR: 1500, USD: 50, EUR: 45, GBP: 40, qty: true },
+  { id: "audit", name: "Website audit with written report", note: "A clear review of your current site, with next steps", INR: 3000, USD: 150, EUR: 140, GBP: 120 },
+  { id: "care", name: "Monthly care", note: "Small edits and updates every month", INR: 1500, USD: 60, EUR: 55, GBP: 50, monthly: true }
 ];
 /* ===== End of prices ===== */
 
 const $ = id => document.getElementById(id);
-let cur = "INR", plan = "starter";
+let cur = "USD", plan = "starter";
 const qty = { pages: 1, rounds: 1 };
-const money = n => (cur === "INR" ? "₹" : "$") + n.toLocaleString(cur === "INR" ? "en-IN" : "en-US");
+const SYMBOL = { USD: "$", EUR: "€", GBP: "£", INR: "₹" };
+const money = n => SYMBOL[cur] + n.toLocaleString(cur === "INR" ? "en-IN" : "en-US");
 
 function render() {
   $("plans").innerHTML = PLANS.map(p => `
