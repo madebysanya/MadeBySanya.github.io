@@ -133,7 +133,7 @@ body.locked { overflow: hidden; }
 .cgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr); }
 .cgrid > div { padding: 28px 24px 36px 0; }
 .cgrid > div + div { padding: 28px 0 36px 28px; border-left: 1px solid var(--rule); }
-.cgrid p { margin: 0 0 14px; font: 400 1.12rem/1.5 var(--serif); max-width: 40ch; }
+.cgrid p { margin: 0 0 14px; font: 400 1.12rem/1.5 var(--serif); }
 .mailrow { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin: 18px 0; }
 .mailrow span { font-weight: 500; user-select: all; overflow-wrap: anywhere; }
 .copy { font: 500 .8rem var(--sans); padding: 6px 12px; border: 1px solid var(--ink); background: none; cursor: pointer; color: var(--ink); }
