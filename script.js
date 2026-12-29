@@ -27,7 +27,7 @@ const PROJECTS = [
     blurb: "Reminders that are nicer to get. A small dog or cat walks onto your screen carrying your note at the time you set.",
     links: [["See how it works", "remind-me.pdf"]] },
   { title: "Time Wasted Calculator",
-    category: "Apps", kind: "Web app · Automation", image: "time-calculator.png", video: "", bg: "#e6e3ec",
+    category: "Apps", kind: "Web app", image: "time-calculator.png", video: "", bg: "#e6e3ec",
     blurb: "Shows how many hours and how much money one repetitive task costs in a year, and what automating it would save.",
     links: [["Try it", "time-calculator.html"]] },
   { title: "Photo to Palette",
