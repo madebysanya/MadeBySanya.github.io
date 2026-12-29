@@ -1,32 +1,43 @@
 {
 /* ===== Edit here =====
    PROJECTS: in the order you want them shown.
-   short: the one line shown under the name in the list.
    image: a screenshot in your repo, e.g. "claytime.png". Take them all at the same browser size so the pictures match.
    video: a short screen recording, e.g. "calmgames.mp4" (optional). It only plays on the description page.
-   bg:    the soft colour of the card behind the screenshot (optional).
+   bg:    the soft colour behind the screenshot on its description page (optional).
    links: [["Link text", "url"], ...]
 */
 const CONTACT_EMAIL = "websitesbysanya@gmail.com";
 const FORM_URL = "https://script.google.com/macros/s/AKfycbxAilEFkmKD-XmewAXBXoWUEQzhmugh5RpJ2DS3LnnhEJhu8VntLi6pG8iaudnDHaH3/exec";
 
 const PROJECTS = [
-  { title: "Calm Games", short: "Low stimulation games web app",
-    category: "Websites", kind: "Web app", image: "calm-games.png", video: "calmgames.mp4", bg: "#ecdfdb",
+  { title: "Calm Games",
+    category: "Websites", kind: "Web app", image: "calm-games.png", video: "calmgames.mp4", bg: "#eadacb",
     blurb: "Gentle, ad-free, low-stimulation games for people recovering from brain injuries, dealing with anxiety, or just wanting a few calm moments.",
     links: [["Visit site", "https://calm-recovery-games.netlify.app/"]] },
-  { title: "Claytime", short: "Strava but for pottery. Share your time on the wheel or handbuilding on social media.",
-    category: "Websites", kind: "Web app", image: "claytime.png", video: "", bg: "#ddd7d0",
+  { title: "Claytime",
+    category: "Websites", kind: "Web app", image: "claytime.png", video: "", bg: "#ebe9e4",
     blurb: "A Strava-style stat card for pottery sessions. Enter what you made and how long you worked, and get a card ready to share on Instagram.",
     links: [["claytime.art", "https://claytime.art"]] },
-  { title: "Font Pair Tester", short: "Try heading and body font pairings on your own words",
-    category: "Apps", kind: "Web app · Design tool", image: "fonts.jpg", video: "", bg: "#e3e0ef",
+  { title: "Font Pair Tester",
+    category: "Apps", kind: "Web app · Design tool", image: "fonts.jpg", video: "", bg: "#dcdcdc",
     blurb: "A free tool to try heading and body font pairings on your own words, then copy the code. 18 pairings, saved favourites and share links.",
     links: [["Try it", "font-tester.html"]] },
-  { title: "Remind Me", short: "A Chrome extension where a little dog or cat delivers your reminders",
-    category: "Apps", kind: "Chrome extension", image: "remindme.png", video: "", bg: "#dfe7df",
+  { title: "Remind Me",
+    category: "Apps", kind: "Chrome extension", image: "remindme.png", video: "", bg: "#f6f7f5",
     blurb: "Reminders that are nicer to get. A small dog or cat walks onto your screen carrying your note at the time you set.",
-    links: [["See how it works", "remind-me.pdf"]] }
+    links: [["See how it works", "remind-me.pdf"]] },
+  { title: "Time Wasted Calculator",
+    category: "Apps", kind: "Web app · Automation", image: "time-calculator.png", video: "", bg: "#e6e3ec",
+    blurb: "Shows how many hours and how much money one repetitive task costs in a year, and what automating it would save.",
+    links: [["Try it", "time-calculator.html"]] },
+  { title: "Photo to Palette",
+    category: "Apps", kind: "Web app · Design tool", image: "palette.png", video: "", bg: "#ecdfdb",
+    blurb: "Drop in any photo and get its five main colours, ready to copy for a website or social posts. Nothing is uploaded.",
+    links: [["Try it", "palette.html"]] },
+  { title: "Website Quote Calculator",
+    category: "Websites", kind: "Web app · Pricing", image: "quote.png", video: "", bg: "#dfe7df",
+    blurb: "Pick a plan and extras to see the price of a website straight away, then send the quote in one click.",
+    links: [["Try it", "quote.html"]] }
 ];
 /* ===== End of edit area ===== */
 
@@ -55,21 +66,14 @@ function media(p, cls = "media", withVideo = false) {
     : `<img src="${esc(p.image)}" alt="" onload="${shape("this.naturalWidth", "this.naturalHeight")}" onerror="this.remove()">`;
   return `<div class="${cls}"${bg}><div class="shot"><div class="pic">${inner}</div></div></div>`;
 }
+/* Work grid: one cover per project, with its name and type underneath */
 function renderList() {
-  $("view").innerHTML = PROJECTS.map((p, k) => media(p).replace('<div class="media', `<div data-i="${k}" class="media`)).join("");
-  $("plist").innerHTML = PROJECTS.map((p, k) => `
-    <li><button type="button" data-i="${k}"><span class="thumb">${media(p)}</span><strong>${esc(p.title)}</strong><span>${esc(p.short || "")}</span></button></li>`).join("");
-  show(0);
+  $("grid").innerHTML = PROJECTS.map((p, k) => `
+    <button type="button" class="item" data-i="${k}">
+      ${p.image ? `<span class="cover" style="--bg:${esc(p.bg || "#ebe7ef")}"><img src="${esc(p.image)}" alt="" loading="lazy"></span>` : `<span class="cover empty" style="--bg:${esc(p.bg || "#ebe7ef")}">${esc(p.title)}</span>`}
+      <strong>${esc(p.title)}</strong><span>${esc(p.kind)}</span>
+    </button>`).join("");
   watchReveals();
-}
-/* Show one project in the big picture: its name darkens and its picture fades in */
-let current = 0;
-function show(k) {
-  current = +k;
-  document.querySelectorAll("#plist button").forEach(b => b.classList.toggle("on", +b.dataset.i === current));
-  document.querySelectorAll("#view .media").forEach(m => m.classList.toggle("on", +m.dataset.i === current));
-  $("view").setAttribute("aria-label", "Open " + PROJECTS[current].title);
-  $("pcap").textContent = PROJECTS[current].title + " · " + PROJECTS[current].kind;
 }
 
 /* Things slide or wipe into view the first time they scroll onto the screen */
@@ -79,7 +83,7 @@ const revealWatcher = canAnimate ? new IntersectionObserver(entries => {
   entries.forEach(en => { if (en.isIntersecting) { en.target.classList.add("in"); revealWatcher.unobserve(en.target); } });
 }, { threshold: .15 }) : null;
 function watchReveals() {
-  if (revealWatcher) document.querySelectorAll(".preview:not(.in), .do-row:not(.in), .say:not(.in)").forEach(el => revealWatcher.observe(el));
+  if (revealWatcher) document.querySelectorAll(".do-row:not(.in), .say:not(.in)").forEach(el => revealWatcher.observe(el));
 }
 renderList();
 
@@ -103,7 +107,7 @@ function openProject(k, from) {
     if (reduce) return;
     const from = tile.getBoundingClientRect(), to = dm.getBoundingClientRect();
     const fly = document.createElement("div"); fly.className = "fly";
-    fly.innerHTML = (tile.querySelector(".media.on") || tile.querySelector(".media")).outerHTML.replace(" on\"", "\"");
+    fly.innerHTML = tile.innerHTML; fly.style.background = tile.style.getPropertyValue("--bg");
     document.body.appendChild(fly);
     dm.style.visibility = "hidden";
     fly.animate([
@@ -120,15 +124,8 @@ function closeProject() {
   if (reduce) return done();
   detail.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 250, fill: "forwards" }).onfinish = function () { done(); this.cancel(); };
 }
-/* Hover a name to preview it; click a name or the picture to open the description */
-$("plist").addEventListener("pointerover", e => { const b = e.target.closest("button"); if (b && e.pointerType === "mouse") show(b.dataset.i); });
-$("plist").addEventListener("click", e => {
-  const b = e.target.closest("button"); if (!b) return;
-  const k = +b.dataset.i, small = matchMedia("(max-width: 900px)").matches;
-  if (small) return openProject(k, b.querySelector(".thumb"));
-  show(k); openProject(k, $("view"));
-});
-$("view").addEventListener("click", () => openProject(current, $("view")));
+/* Click a cover to open its description */
+$("grid").addEventListener("click", e => { const b = e.target.closest(".item"); if (b) openProject(+b.dataset.i, b.querySelector(".cover")); });
 $("d-close").addEventListener("click", closeProject);
 addEventListener("keydown", e => { if (e.key === "Escape") closeProject(); });
 
