@@ -1,0 +1,174 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Photo to Palette · Made by Sanya</title>
+<meta name="description" content="Drop in any photo and get its five main colours, ready to copy.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300;0,6..72,400;0,6..72,500;1,6..72,300&display=swap">
+<style>
+:root { --paper:#f6f4fa; --card:#fcfbff; --ink:#121212; --muted:#5b5a63; --grid:rgba(18,18,18,.1); --rule:rgba(18,18,18,.85); --serif:"Newsreader",Georgia,serif; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--paper); color:var(--ink); font:16px/1.55 var(--serif); }
+a { color:inherit; }
+:focus-visible { outline:2px solid var(--ink); outline-offset:3px; }
+.top { border-bottom:1px solid var(--rule); padding:12px 20px; display:flex; justify-content:space-between; gap:16px; font-size:.92rem; }
+.top a { text-decoration:none; } .top a:hover { text-decoration:underline; text-underline-offset:3px; }
+.wrap { max-width:1080px; margin:0 auto; padding:clamp(28px,5vw,56px) 20px 64px; }
+.head { margin-bottom:clamp(24px,4vw,40px); max-width:44rem; }
+.head h1 { font:300 clamp(2.2rem,5vw,3.6rem)/1.02 var(--serif); margin:0 0 10px; }
+.head p { margin:0; color:var(--muted); font-size:1.08rem; }
+.label { display:block; font-size:.78rem; letter-spacing:.1em; text-transform:uppercase; color:var(--muted); margin-bottom:6px; }
+input[type=text], input[type=number], select { font:400 1.05rem var(--serif); color:var(--ink); background:transparent; border:0; border-bottom:1px solid var(--rule); border-radius:0; padding:8px 0; width:100%; }
+input:focus, select:focus { outline:none; border-bottom:2px solid var(--ink); }
+.btn { display:inline-block; padding:11px 20px; border:1px solid var(--ink); background:var(--paper); color:var(--ink); text-decoration:none; font:500 .95rem var(--serif); cursor:pointer; }
+.btn.solid { background:var(--ink); color:var(--paper); }
+.btn:hover { background:var(--ink); color:var(--paper); }
+.btn.solid:hover { background:var(--paper); color:var(--ink); }
+.chips { display:flex; flex-wrap:wrap; gap:8px; }
+.chip { font:400 .9rem var(--serif); padding:6px 12px; border:1px solid var(--grid); border-radius:999px; background:var(--card); cursor:pointer; color:var(--ink); }
+.chip:hover, .chip[aria-pressed="true"] { border-color:var(--ink); }
+.chip[aria-pressed="true"] { background:var(--ink); color:var(--paper); }
+footer { border-top:1px solid var(--rule); padding:16px 20px 28px; font-size:.88rem; display:flex; justify-content:space-between; gap:12px; flex-wrap:wrap; color:var(--muted); }
+@media (prefers-reduced-motion: reduce) { * { transition:none !important; animation:none !important; } }
+
+.tool { display:grid; grid-template-columns:minmax(0,1.1fr) minmax(0,1fr); gap:clamp(24px,5vw,64px); align-items:start; }
+.drop { position:relative; display:grid; place-items:center; aspect-ratio:4/3; border:1px dashed rgba(18,18,18,.35); border-radius:10px; background:var(--card); overflow:hidden; cursor:pointer; transition:border-color .2s, background .2s; }
+.drop.over { border-color:var(--ink); background:#fff; }
+.drop img { position:absolute; inset:0; width:100%; height:100%; object-fit:contain; }
+.drop .hint { position:absolute; left:12px; bottom:12px; background:var(--paper); padding:4px 10px; font-size:.85rem; border-radius:4px; }
+.drop input { position:absolute; inset:0; opacity:0; cursor:pointer; }
+.swatches { display:grid; gap:10px; }
+.sw { display:grid; grid-template-columns:72px minmax(0,1fr) auto; align-items:center; gap:16px; padding:0; border:0; background:none; text-align:left; cursor:pointer; font:inherit; color:inherit; }
+.sw i { display:block; height:72px; border-radius:8px; box-shadow:inset 0 0 0 1px rgba(18,18,18,.08); transform-origin:left center; animation:grow .5s cubic-bezier(.2,.7,.2,1) both; animation-delay:calc(var(--k) * 70ms); }
+@keyframes grow { from { transform:scaleX(.2); opacity:0; } }
+.sw b { font:400 1.35rem/1.1 var(--serif); letter-spacing:.02em; }
+.sw small { display:block; font-size:.85rem; color:var(--muted); margin-top:2px; }
+.sw em { font-style:normal; font-size:.85rem; color:var(--muted); }
+.sw:hover b { text-decoration:underline; text-underline-offset:4px; }
+.strip { display:flex; height:56px; border-radius:8px; overflow:hidden; margin:26px 0 16px; }
+.strip span { flex:1; transition:flex .3s; } .strip span:hover { flex:1.6; }
+.actions { display:flex; flex-wrap:wrap; gap:10px; }
+.status { min-height:1.4em; font-size:.9rem; color:var(--muted); margin:12px 0 0; }
+@media (max-width:820px) { .tool { grid-template-columns:minmax(0,1fr); } }
+</style>
+</head>
+<body>
+<header class="top"><a href="index.html">← Made by Sanya</a><a href="index.html#contact">Get in touch</a></header>
+
+<main class="wrap">
+  <div class="head">
+    <h1>Photo to Palette</h1>
+    <p>Drop in any photo, a product shot, a moodboard or your shop front, and get its five main colours, ready to use on your website or social posts.</p>
+  </div>
+
+  <div class="tool">
+    <div>
+      <label class="drop" id="drop">
+        <img id="preview" alt="Your photo">
+        <span class="hint" id="hint">Drop a photo here, or click to choose one</span>
+        <input type="file" id="file" accept="image/*" aria-label="Choose a photo">
+      </label>
+      <p class="status">Your photo stays on your device. Nothing is uploaded.</p>
+    </div>
+
+    <section aria-live="polite">
+      <span class="label">Your palette · click a colour to copy it</span>
+      <div class="swatches" id="swatches"></div>
+      <div class="strip" id="strip" aria-hidden="true"></div>
+      <div class="actions">
+        <button type="button" class="btn solid" id="copy-css">Copy as CSS</button>
+        <button type="button" class="btn" id="copy-hex">Copy all codes</button>
+      </div>
+      <p class="status" id="status"></p>
+    </section>
+  </div>
+</main>
+
+<footer><span>Made by Sanya</span><span>Need a brand or website built around your colours? <a href="index.html#contact">Say hello</a></span></footer>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const hex = c => "#" + c.map(v => Math.round(v).toString(16).padStart(2, "0")).join("");
+let palette = [];
+
+/* A soft sample picture so the tool isn't empty before anyone uploads */
+function sample() {
+  const c = document.createElement("canvas"); c.width = 800; c.height = 600;
+  const g = c.getContext("2d");
+  const sky = g.createLinearGradient(0, 0, 0, 600); sky.addColorStop(0, "#efd9cf"); sky.addColorStop(1, "#f7ece4");
+  g.fillStyle = sky; g.fillRect(0, 0, 800, 600);
+  g.fillStyle = "#e6a986"; g.beginPath(); g.arc(560, 230, 90, 0, 7); g.fill();
+  g.fillStyle = "#9fb3a3"; g.beginPath(); g.moveTo(0, 420); g.bezierCurveTo(200, 300, 380, 380, 800, 330); g.lineTo(800, 600); g.lineTo(0, 600); g.fill();
+  g.fillStyle = "#5f7466"; g.beginPath(); g.moveTo(0, 500); g.bezierCurveTo(260, 420, 520, 520, 800, 460); g.lineTo(800, 600); g.lineTo(0, 600); g.fill();
+  g.fillStyle = "#2f3a35"; g.fillRect(0, 560, 800, 40);
+  return c.toDataURL("image/png");
+}
+
+/* Find the 5 main colours: shrink the picture, then group similar pixels (k-means) */
+function extract(img) {
+  const c = document.createElement("canvas"), s = Math.min(1, 120 / Math.max(img.naturalWidth, img.naturalHeight));
+  c.width = Math.max(1, Math.round(img.naturalWidth * s)); c.height = Math.max(1, Math.round(img.naturalHeight * s));
+  const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0, c.width, c.height);
+  const d = g.getImageData(0, 0, c.width, c.height).data, px = [];
+  for (let i = 0; i < d.length; i += 4) if (d[i + 3] > 200) px.push([d[i], d[i + 1], d[i + 2]]);
+  if (!px.length) return [];
+  const K = 5, dist = (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2 + (a[2] - b[2]) ** 2;
+  /* start from colours spread far apart */
+  let cent = [px[Math.floor(px.length / 2)]];
+  while (cent.length < K) {
+    let best = null, bd = -1;
+    for (let i = 0; i < px.length; i += 7) { const m = Math.min(...cent.map(c => dist(c, px[i]))); if (m > bd) { bd = m; best = px[i]; } }
+    cent.push(best);
+  }
+  let counts = [];
+  for (let it = 0; it < 12; it++) {
+    const sum = cent.map(() => [0, 0, 0]); counts = cent.map(() => 0);
+    for (const p of px) { let k = 0, m = Infinity; cent.forEach((c, j) => { const v = dist(c, p); if (v < m) { m = v; k = j; } }); sum[k][0] += p[0]; sum[k][1] += p[1]; sum[k][2] += p[2]; counts[k]++; }
+    cent = cent.map((c, j) => counts[j] ? sum[j].map(v => v / counts[j]) : c);
+  }
+  return cent.map((c, j) => ({ hex: hex(c), share: counts[j] / px.length })).filter(c => c.share > 0).sort((a, b) => b.share - a.share);
+}
+
+function show(list) {
+  palette = list;
+  $("swatches").innerHTML = list.map((c, k) => `
+    <button type="button" class="sw" data-hex="${c.hex}" style="--k:${k}">
+      <i style="background:${c.hex}"></i>
+      <span><b>${c.hex.toUpperCase()}</b><small>${Math.round(c.share * 100)}% of the photo</small></span>
+      <em>Copy</em>
+    </button>`).join("");
+  $("strip").innerHTML = list.map(c => `<span style="background:${c.hex}; flex-grow:${Math.max(.4, c.share * 5)}"></span>`).join("");
+}
+function load(src, isSample) {
+  const img = $("preview");
+  img.onload = () => { show(extract(img)); $("hint").textContent = isSample ? "Drop your own photo here, or click to choose one" : "Drop another photo to try again"; };
+  img.src = src;
+}
+function copy(text, msg) {
+  const done = () => { $("status").textContent = msg; setTimeout(() => $("status").textContent = "", 1800); };
+  if (navigator.clipboard) navigator.clipboard.writeText(text).then(done).catch(() => $("status").textContent = text);
+  else $("status").textContent = text;
+}
+function readFile(f) {
+  if (!f || !f.type.startsWith("image/")) { $("status").textContent = "That doesn’t look like a photo. Try a JPG or PNG."; return; }
+  const r = new FileReader(); r.onload = () => load(r.result, false); r.readAsDataURL(f);
+}
+
+$("file").addEventListener("change", e => readFile(e.target.files[0]));
+const drop = $("drop");
+["dragenter", "dragover"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(t => drop.addEventListener(t, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => readFile(e.dataTransfer.files[0]));
+addEventListener("paste", e => { const f = [...(e.clipboardData || {}).files || []][0]; if (f) readFile(f); });
+$("swatches").addEventListener("click", e => { const b = e.target.closest(".sw"); if (b) copy(b.dataset.hex.toUpperCase(), b.dataset.hex.toUpperCase() + " copied"); });
+$("copy-css").addEventListener("click", () => copy(":root {\n" + palette.map((c, i) => `  --color-${i + 1}: ${c.hex};`).join("\n") + "\n}", "CSS copied"));
+$("copy-hex").addEventListener("click", () => copy(palette.map(c => c.hex.toUpperCase()).join(", "), "Codes copied"));
+load(sample(), true);
+}
+</script>
+</body>
+</html>
